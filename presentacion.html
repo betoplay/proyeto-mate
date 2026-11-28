@@ -300,7 +300,13 @@ dialog[open]{animation:dlg .4s var(--ease)}
 .verdict .big em{font-style:normal;color:var(--primary)}
 .ctag{display:inline-block;padding:2px 8px;border-radius:7px;color:#fff;font-size:.8em}
 .ctag.A{background:var(--primary)}.ctag.B{background:var(--accent)}
+.tb-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.trackpill{display:none;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:6px 12px;border-radius:999px}
+#deck.proc .trackpill{display:inline-flex}
+#deck.proc .dot.on{background:var(--accent)}
+#deck.proc .progress{background:linear-gradient(90deg,var(--accent),var(--water))}
 @media (max-width:1100px){
+  .trackpill{display:none!important}
   .sgrid{grid-template-columns:1fr;gap:22px;align-items:start}
   .shot img{max-height:52vh}
   .lab-grid,.charts,.cmp-grid,.verdict{grid-template-columns:1fr}
@@ -314,7 +320,7 @@ dialog[open]{animation:dlg .4s var(--ease)}
   .figs.two{grid-template-columns:1fr}
   .opts,.seg{grid-template-columns:1fr 1fr}
   .hint,.brand small{display:none}
-  .navbar .btn span{display:none}
+  .navbar .btn span,.tb-actions .btn span{display:none}
   .bar{grid-template-columns:90px 1fr 84px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -362,6 +368,7 @@ kbd{background:var(--card2);color:var(--ink)}
   <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
   <symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 0 0 6 0L6 7zM18 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.3 5.5 22l1.7-7.4-5.7-5 7.5-.7z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M8 7h8M8 11h6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </svg>
 
@@ -373,7 +380,11 @@ kbd{background:var(--card2);color:var(--ink)}
       <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M3 6h18l-5 12H8z"/><path d="M6 11h12" stroke-opacity=".6"/></svg></div>
       <div>Canal trapezoidal<small>Cálculo Diferencial y Pensamiento Matemático III · Caso 05</small></div>
     </div>
-    <button class="btn btn-ghost" id="toLab"><svg><use href="#i-flask"/></svg><span>Ir a la simulación</span></button>
+    <div class="tb-actions">
+      <span class="trackpill" id="trackPill"><svg width="14" height="14"><use href="#i-book"/></svg>Proceso y desarrollo</span>
+      <button class="btn btn-ghost" id="toProc"><svg><use href="#i-book"/></svg><span id="toProcLbl">Revisa el proceso y el desarrollo</span></button>
+      <button class="btn btn-ghost" id="toLab"><svg><use href="#i-flask"/></svg><span>Ir a la simulación</span></button>
+    </div>
   </header>
 
   <main class="stage" id="stage">
@@ -384,7 +395,7 @@ kbd{background:var(--card2);color:var(--ink)}
         <div>
           <span class="kicker a">Proyecto final · Caso 05</span>
           <h1 class="a">Canal<br><span style="color:var(--primary)">trapezoidal</span></h1>
-          <p class="lead a">¿Qué inclinación de las paredes permite retener la <b>mayor cantidad de agua</b> usando siempre los mismos paneles? Aquí mostramos todo el proceso: del croquis al máximo con derivadas, la comparación con un canal rectangular y el plano final.</p>
+          <p class="lead a">¿Qué inclinación de las paredes permite retener la <b>mayor cantidad de agua</b> usando siempre los mismos paneles? Aquí verás el encargo, un resumen de cómo lo resolvimos y cómo usamos la derivada para optimizarlo, y al final la simulación. Si quieres ver cada paso, entra a <b>Revisa el proceso y el desarrollo</b>.</p>
           <div class="row a">
             <span class="chip">Volumen máximo <b>701.48 cm³</b></span>
             <span class="chip">Inclinación <b>θ = 30°</b></span>
@@ -421,8 +432,51 @@ kbd{background:var(--card2);color:var(--ink)}
       </div>
     </section>
 
+    <!-- R1 Resumen: cómo lo resolvimos -->
+    <section class="slide" aria-label="Cómo lo resolvimos">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">02 · Cómo lo resolvimos</span>
+          <h2 class="a">Convertimos el canal en una función de una sola variable</h2>
+          <div class="step a"><div class="n">1</div><div><b>Elegimos una variable</b><p>La proyección horizontal de cada pared, <i style="font-family:Georgia,serif">x</i>. Con Pitágoras la altura queda amarrada a ella, porque la pared siempre mide 6 cm.</p>
+            <div class="math" style="margin-top:6px">Ancho = 6 + 2<i>x</i> &nbsp;·&nbsp; <i>h</i> = <span class="rt"><span>36 − <i>x</i>²</span></span></div></div></div>
+          <div class="step a"><div class="n">2</div><div><b>Pasamos las condiciones a un dominio</b><p>El ancho máximo de 14 cm es la condición que más limita; la altura mínima de 4 cm se cumple sola.</p>
+            <div class="math" style="margin-top:6px"><span class="hl">0 &lt; <i>x</i> ≤ 4</span></div></div></div>
+          <div class="step a"><div class="n">3</div><div><b>Escribimos el volumen</b><p>Área del trapecio por los 15 cm de largo.</p>
+            <div class="math" style="margin-top:6px"><i>V</i>(<i>x</i>) = 15 (6 + <i>x</i>) <span class="rt"><span>36 − <i>x</i>²</span></span> &nbsp;cm³</div></div></div>
+          <button class="btn btn-ghost a toProc" style="align-self:flex-start"><svg><use href="#i-book"/></svg>Revisa el proceso y el desarrollo<svg class="arr"><use href="#i-right"/></svg></button>
+        </div>
+        <figure class="shot a" data-src="img/pag2.jpg"><span class="tape"></span>
+          <img src="img/pag2.jpg" alt="Cuaderno: croquis del canal con ancho total 6+2x y altura h">
+          <figcaption><span>Cuaderno · croquis y variables</span><span>clic para ampliar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- R2 Resumen: optimización -->
+    <section class="slide" aria-label="Optimización con derivadas">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">03 · Optimización con cálculo</span>
+          <h2 class="a">La derivada nos dice dónde el volumen deja de crecer</h2>
+          <div class="mrow math a"><span class="lbl">Derivada (regla del producto y de la cadena)</span><i>V'</i>(<i>x</i>) = 15 · <span class="fr"><span>36 − 6<i>x</i> − 2<i>x</i>²</span><span><span class="rt"><span>36 − <i>x</i>²</span></span></span></span></div>
+          <div class="mrow math a" style="background:var(--primary-soft)"><span class="lbl">Punto crítico</span><i>V'</i> = 0 ⇒ (<i>x</i> + 6)(<i>x</i> − 3) = 0 ⇒ <span class="hl" style="background:var(--card)"><i>x</i> = 3 cm</span> &nbsp;(−6 queda fuera)</div>
+          <table class="t a">
+            <tr><th>x (cm)</th><th>Qué es</th><th style="text-align:right">V(x) cm³</th></tr>
+            <tr><td>x → 0⁺</td><td>paredes verticales</td><td class="n">→ 540.00</td></tr>
+            <tr class="best"><td>3</td><td>punto crítico · θ = 30°</td><td class="n">701.48</td></tr>
+            <tr><td>4</td><td>ancho de 14 cm</td><td class="n">670.82</td></tr>
+          </table>
+          <div class="note ok a">Comparando el punto crítico con los extremos del dominio, el <b>máximo global está en x = 3 cm</b>, es decir, paredes a <b>30°</b>. Con la misma lámina doblada en rectángulo solo caben 607.5 cm³, así que el trapezoidal retiene <b>15.47 % más</b>.</div>
+        </div>
+        <div class="card a" style="padding:14px">
+          <div style="font-weight:700;font-family:var(--f-head);margin:2px 6px 4px">V(x) crece, se detiene en x = 3 y luego baja</div>
+          <svg class="ch" id="mainChart" viewBox="0 0 560 300" role="img" aria-label="Gráfica de V de x con máximo en x igual a 3"></svg>
+        </div>
+      </div>
+    </section>
+
     <!-- 3 Croquis -->
-    <section class="slide" aria-label="Croquis y variables">
+    <section class="slide" data-track="proceso" aria-label="Croquis y variables">
       <div class="sgrid">
         <div class="stack">
           <span class="kicker a">02 · Croquis y variables</span>
@@ -441,7 +495,7 @@ kbd{background:var(--card2);color:var(--ink)}
     </section>
 
     <!-- 4 Relaciones -->
-    <section class="slide" aria-label="Relaciones geométricas">
+    <section class="slide" data-track="proceso" aria-label="Relaciones geométricas">
       <div class="sgrid">
         <div class="stack">
           <span class="kicker a">03 · Relaciones geométricas</span>
@@ -459,7 +513,7 @@ kbd{background:var(--card2);color:var(--ink)}
     </section>
 
     <!-- 5 Dominio -->
-    <section class="slide" aria-label="Restricciones y dominio">
+    <section class="slide" data-track="proceso" aria-label="Restricciones y dominio">
       <div class="sgrid">
         <div class="stack">
           <span class="kicker a">04 · Restricciones y dominio</span>
@@ -484,7 +538,7 @@ kbd{background:var(--card2);color:var(--ink)}
     </section>
 
     <!-- 6 Función -->
-    <section class="slide" aria-label="Función de capacidad">
+    <section class="slide" data-track="proceso" aria-label="Función de capacidad">
       <div class="sgrid">
         <div class="stack">
           <span class="kicker a">05 · Función de capacidad</span>
@@ -501,7 +555,7 @@ kbd{background:var(--card2);color:var(--ink)}
     </section>
 
     <!-- 7 Posición viable -->
-    <section class="slide" aria-label="Posición viable">
+    <section class="slide" data-track="proceso" aria-label="Posición viable">
       <div class="sgrid">
         <div class="stack">
           <span class="kicker a">06 · Comprobación de una posición viable</span>
@@ -522,7 +576,7 @@ kbd{background:var(--card2);color:var(--ink)}
     </section>
 
     <!-- 8 Derivada -->
-    <section class="slide" aria-label="Derivada">
+    <section class="slide" data-track="proceso" aria-label="Derivada">
       <div class="sgrid">
         <div class="stack">
           <span class="kicker a">07 · Segunda entrega · Derivada</span>
@@ -539,7 +593,7 @@ kbd{background:var(--card2);color:var(--ink)}
     </section>
 
     <!-- 9 Candidatos -->
-    <section class="slide" aria-label="Candidatos y máximo global">
+    <section class="slide" data-track="proceso" aria-label="Candidatos y máximo global">
       <div class="sgrid">
         <div class="stack">
           <span class="kicker a">08 · Candidatos y máximo global</span>
@@ -563,7 +617,7 @@ kbd{background:var(--card2);color:var(--ink)}
     </section>
 
     <!-- 10 Comparación posiciones -->
-    <section class="slide" aria-label="Comparación de dos posiciones">
+    <section class="slide" data-track="proceso" aria-label="Comparación de dos posiciones">
       <div class="sgrid">
         <div class="stack">
           <span class="kicker a">09 · Otra inclinación viable</span>
@@ -585,7 +639,7 @@ kbd{background:var(--card2);color:var(--ink)}
     </section>
 
     <!-- 11 Rectangular -->
-    <section class="slide" aria-label="Canal rectangular">
+    <section class="slide" data-track="proceso" aria-label="Canal rectangular">
       <div class="sgrid">
         <div class="stack">
           <span class="kicker a">10 · Comparación con un canal rectangular</span>
@@ -603,7 +657,7 @@ kbd{background:var(--card2);color:var(--ink)}
     </section>
 
     <!-- 12 Trap vs rect -->
-    <section class="slide" aria-label="Trapezoidal contra rectangular">
+    <section class="slide" data-track="proceso" aria-label="Trapezoidal contra rectangular">
       <div class="sgrid">
         <div class="stack">
           <span class="kicker a">11 · ¿Cuál conviene?</span>
@@ -630,7 +684,7 @@ kbd{background:var(--card2);color:var(--ink)}
     </section>
 
     <!-- 13 Ángulo -->
-    <section class="slide" aria-label="De x al ángulo">
+    <section class="slide" data-track="proceso" aria-label="De x al ángulo">
       <div class="sgrid">
         <div class="stack">
           <span class="kicker a">12 · Ajuste de medidas</span>
@@ -654,7 +708,7 @@ kbd{background:var(--card2);color:var(--ink)}
     </section>
 
     <!-- 14 Recalculo 20 -->
-    <section class="slide" aria-label="Recálculo con 20 grados">
+    <section class="slide" data-track="proceso" aria-label="Recálculo con 20 grados">
       <div class="sgrid">
         <div class="stack">
           <span class="kicker a">13 · Teórico vs. construcción</span>
@@ -676,7 +730,7 @@ kbd{background:var(--card2);color:var(--ink)}
     </section>
 
     <!-- 15 Plano -->
-    <section class="slide" aria-label="Plano y despiece">
+    <section class="slide" data-track="proceso" aria-label="Plano y despiece">
       <div class="sgrid">
         <div class="stack">
           <span class="kicker a">14 · Plano y despiece</span>
@@ -708,17 +762,20 @@ kbd{background:var(--card2);color:var(--ink)}
             <div class="stat"><div class="k">vs. rectangular</div><div class="v">+15.47 <small>%</small></div></div>
           </div>
           <p class="lead a" style="margin-top:8px">La derivada nos dijo dónde el volumen deja de crecer. Ahora puedes moverle tú a las medidas y verlo en la simulación.</p>
-          <button class="btn btn-accent a" id="toLab2" style="font-size:17px;padding:16px 24px"><svg><use href="#i-flask"/></svg>Abrir la simulación<svg class="arr"><use href="#i-right"/></svg></button>
+          <div class="row a">
+            <button class="btn btn-accent" id="toLab2" style="font-size:17px;padding:16px 24px"><svg><use href="#i-flask"/></svg>Abrir la simulación<svg class="arr"><use href="#i-right"/></svg></button>
+            <button class="btn btn-ghost toProc" style="font-size:16px;padding:16px 22px"><svg><use href="#i-book"/></svg>Revisa el proceso y el desarrollo</button>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <nav class="navbar" aria-label="Navegación de diapositivas">
-    <button class="btn btn-ghost" id="prev"><svg><use href="#i-left"/></svg><span>Anterior</span></button>
+    <button class="btn btn-ghost" id="prev"><svg><use href="#i-left"/></svg><span id="prevLbl">Anterior</span></button>
     <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
       <div class="dots" id="dots"></div>
-      <div class="counter" id="counter">1 / 16</div>
+      <div class="counter" id="counter">1 / 5</div>
     </div>
     <button class="btn btn-primary" id="next"><span id="nextLbl">Siguiente</span><svg class="arr"><use href="#i-right"/></svg></button>
   </nav>
@@ -1099,35 +1156,67 @@ function View(canvas,opt={}){
 /* =========================================================
    PRESENTACIÓN
    ========================================================= */
-const slides=$$('.slide'); let cur=0, busy=false;
-slides.forEach(s=>[...s.querySelectorAll('.a')].forEach((n,i)=>n.style.setProperty('--i',i)));
+const allSlides=$$('.slide');
+allSlides.forEach(s=>[...s.querySelectorAll('.a')].forEach((n,i)=>n.style.setProperty('--i',i)));
+// dos rutas: la principal (encargo, resumen, optimización, conclusión) y la del proceso completo
+const TR={main:allSlides.filter(s=>!s.dataset.track),proc:allSlides.filter(s=>s.dataset.track==='proceso')};
+let track='main', slides=TR.main, cur=0, busy=false, mainPos=0;
 const dots=$('#dots');
-slides.forEach((s,i)=>{const d=document.createElement('button');d.className='dot';d.setAttribute('aria-label','Ir a la diapositiva '+(i+1)+': '+s.getAttribute('aria-label'));d.onclick=()=>go(i);dots.appendChild(d)});
+function buildDots(){
+  dots.innerHTML='';
+  slides.forEach((s,i)=>{const d=document.createElement('button');d.className='dot';d.setAttribute('aria-label','Ir a la diapositiva '+(i+1)+': '+s.getAttribute('aria-label'));d.onclick=()=>go(i);dots.appendChild(d)});
+}
 function ui(){
+  const last=cur===slides.length-1, proc=track==='proc';
   $$('.dot').forEach((d,i)=>d.classList.toggle('on',i===cur));
   $('#counter').textContent=(cur+1)+' / '+slides.length;
   $('#prog').style.width=((cur+1)/slides.length*100)+'%';
-  $('#prev').disabled=cur===0;
-  $('#nextLbl').textContent=cur===slides.length-1?'Ir a la simulación':'Siguiente';
+  $('#prev').disabled=cur===0&&!proc;
+  $('#prevLbl').textContent=proc&&cur===0?'Volver al resumen':'Anterior';
+  $('#nextLbl').textContent=last?(proc?'Volver al resumen':'Ir a la simulación'):'Siguiente';
+  $('#toProcLbl').textContent=proc?'Volver a la ruta principal':'Revisa el proceso y el desarrollo';
+  $('#toProc').querySelector('use').setAttribute('href',proc?'#i-left':'#i-book');
+  $('#deck').classList.toggle('proc',proc);
 }
-function go(n){
-  if(n===cur||n<0||n>=slides.length||busy)return;
-  const dir=n>cur?1:-1, old=slides[cur], nw=slides[n];
+function swap(old,nw,dir){
   busy=true;setTimeout(()=>busy=false,RM?0:380);
   old.classList.remove('active');old.classList.add(dir>0?'out-left':'out-right');
   setTimeout(()=>old.classList.remove('out-left','out-right'),650);
   nw.classList.remove('out-left','out-right','active');nw.classList.add(dir>0?'from-right':'from-left');
   void nw.offsetWidth;nw.classList.remove('from-right','from-left');nw.classList.add('active');nw.scrollTop=0;
+}
+function go(n){
+  if(n===cur||n<0||n>=slides.length||busy)return;
+  swap(slides[cur],slides[n],n>cur?1:-1);
   cur=n;ui();
 }
-slides[0].classList.add('active');ui();
-$('#next').onclick=e=>{pulse(e.currentTarget);cur===slides.length-1?openLab():go(cur+1)};
-$('#prev').onclick=e=>{pulse(e.currentTarget);go(cur-1)};
+function setTrack(t,n,dir){
+  if(busy||t===track)return;
+  const old=slides[cur];
+  if(t==='proc')mainPos=cur;
+  track=t;slides=TR[t];buildDots();
+  swap(old,slides[n],dir);cur=n;ui();
+}
+const openProc=()=>setTrack('proc',0,1);
+const closeProc=(n=mainPos)=>setTrack('main',n,-1);
+const toggleProc=()=>track==='proc'?closeProc():openProc();
+function next(){
+  if(cur<slides.length-1)return go(cur+1);
+  track==='proc'?closeProc(TR.main.length-1):openLab();
+}
+function prev(){track==='proc'&&cur===0?closeProc():go(cur-1)}
+buildDots();slides[0].classList.add('active');ui();
+$('#next').onclick=e=>{pulse(e.currentTarget);next()};
+$('#prev').onclick=e=>{pulse(e.currentTarget);prev()};
+$('#toProc').onclick=toggleProc;
+$$('.toProc').forEach(b=>b.onclick=openProc);
 document.addEventListener('keydown',e=>{
   if(document.body.classList.contains('lab')||$('#lb').classList.contains('on')||$('#dlg').open)return;
-  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();cur===slides.length-1?openLab():go(cur+1)}
-  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
 });
+// gráfica de la diapositiva de optimización (ruta principal)
+Plot($('#mainChart'),{f:V,t0:0,t1:5,d0:0,d1:4,max:3,maxT:'Máx. 701.48 cm³ en x = 3',xl:'x (cm)',tn:'x',tu:'cm',yn:'V',interactive:true,h:300});
 // gráfica de la diapositiva 9
 const sc=Plot($('#slideChart'),{f:V,t0:0,t1:5,d0:0,d1:4,max:3,maxT:'Máx. 701.48 cm³ en x = 3',xl:'x (cm)',tn:'x',tu:'cm',yn:'V',interactive:true,h:300});
 sc.marks([{t:0.0001,label:'540',cls:'curB',color:'#FDBA74',below:false},{t:4,label:'670.82',cls:'curB',color:'#FDBA74',below:true}]);
@@ -1322,9 +1411,14 @@ function runCompare(){
   CMP.chart.marks([{t:CMP.va,label:'A',cls:'cur',color:'#A5ABFF',below:false},{t:CMP.vb,label:'B',cls:'curB',color:'#FB923C',below:true}]);
   setTimeout(()=>sec.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}),80);
 }
-// enlaces directos: #sim abre la simulación, #5 abre la diapositiva 5
-const hs=location.hash.slice(1);
-if(hs==='sim')openLab();else if(/^\d+$/.test(hs)){const n=+hs-1;if(n>0&&n<slides.length){slides[0].classList.remove('active');cur=n;slides[n].classList.add('active');ui()}}
+// enlaces directos: #sim abre la simulación, #3 abre la diapositiva 3, #proceso o #proceso-4 abren el desarrollo
+const hs=location.hash.slice(1), hm=hs.match(/^(proceso)?-?(\d+)?$/);
+if(hs==='sim')openLab();
+else if(hs&&hm){
+  if(hm[1]){track='proc';slides=TR.proc;buildDots()}
+  const n=Math.min(Math.max((+hm[2]||1)-1,0),slides.length-1);
+  allSlides.forEach(s=>s.classList.remove('active'));cur=n;slides[n].classList.add('active');ui();
+}
 })();
 </script>
 </body>
