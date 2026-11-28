@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canal Trapezoidal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#070B18; --bg2:#0D1326; --card:#111832; --card2:#18213F; --ink:#E7EAF6; --ink2:#AAB3D0; --muted:#7F89AB;
+  --line:#2C3760; --line2:#212A4B;
+  --primary:#8B93FF; --primary-2:#A5ABFF; --primary-strong:#6366F1; --primary-soft:rgba(139,147,255,.14);
+  --water:#38BDF8; --water-d:#0284C7; --water-soft:rgba(56,189,248,.11);
+  --accent:#FB923C; --accent-strong:#EA580C; --accent-soft:rgba(251,146,60,.13);
+  --red:#F87171; --red-strong:#DC2626; --red-soft:rgba(248,113,113,.13);
+  --good:#4ADE80; --good-strong:#16A34A; --good-soft:rgba(74,222,128,.11);
+  --radius:20px; --shadow:0 0 0 1px rgba(139,147,255,.08),0 12px 32px -12px rgba(0,0,0,.7);
+  --shadow-lg:0 0 0 1px rgba(139,147,255,.10),0 30px 70px -20px rgba(0,0,0,.85);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --f-head:'Space Grotesk',system-ui,sans-serif; --f-body:'Inter',system-ui,sans-serif; --f-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--f-body);color:var(--ink);background:var(--bg);
+  background-image:radial-gradient(900px 600px at 85% -10%,rgba(99,102,241,.22),transparent 60%),radial-gradient(800px 600px at -10% 110%,rgba(14,165,233,.16),transparent 60%),linear-gradient(rgba(139,147,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(139,147,255,.045) 1px,transparent 1px);
+  background-size:auto,auto,28px 28px,28px 28px;background-attachment:fixed;min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px;border-radius:10px}
+h1,h2,h3{font-family:var(--f-head);letter-spacing:-.02em;margin:0}
+.mono{font-family:var(--f-mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ===== buttons ===== */
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;border:0;border-radius:14px;
+  padding:12px 20px;min-height:48px;font-weight:600;transition:transform .2s var(--ease),box-shadow .2s,background .2s}
+.btn:active{transform:scale(.95)}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 0 #3730A3,0 14px 24px -8px rgba(79,70,229,.6)}
+.btn-primary:hover{background:#4338CA}
+.btn-primary:active{box-shadow:0 2px 0 #3730A3,0 6px 12px -6px rgba(79,70,229,.6);transform:translateY(4px) scale(.98)}
+.btn-ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn-ghost:hover{box-shadow:inset 0 0 0 2px var(--primary-2)}
+.btn-ghost:disabled{opacity:.4;cursor:not-allowed}
+.btn-accent{background:var(--accent);color:#fff;box-shadow:0 6px 0 #9A3412,0 14px 24px -8px rgba(234,88,12,.55)}
+.btn-accent:active{box-shadow:0 2px 0 #9A3412;transform:translateY(4px) scale(.98)}
+.btn svg{width:20px;height:20px;flex:none}
+.btn .arr{transition:transform .25s var(--ease)}
+.btn:hover .arr{transform:translateX(4px)}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+.btn-ghost .ripple{background:rgba(79,70,229,.25)}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.btn.pulse{animation:pulse .45s var(--ease)}
+@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(.9)}100%{transform:scale(1)}}
+
+/* ===== DECK ===== */
+#deck{position:fixed;inset:0;display:flex;flex-direction:column;transition:opacity .6s var(--ease),transform .7s var(--ease)}
+body.lab #deck{opacity:0;transform:scale(.94) translateY(-30px);pointer-events:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--f-head);font-weight:700}
+.brand .logo{width:40px;height:40px;border-radius:12px;background:var(--primary);display:grid;place-items:center;box-shadow:0 4px 0 #3730A3}
+.brand small{display:block;font-family:var(--f-body);font-weight:500;color:var(--muted);font-size:12px}
+.progress{position:absolute;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--primary),var(--water));transition:width .6s var(--ease)}
+.stage{position:relative;flex:1;min-height:0;margin:0 28px;}
+.slide{position:absolute;inset:0;overflow:auto;padding:8px 4px 20px;opacity:0;visibility:hidden;
+  transition:opacity .45s,transform .6s var(--ease),filter .45s,visibility 0s .6s}
+.slide.from-right{transform:translateX(90px) scale(.97);filter:blur(10px);transition:none}
+.slide.from-left{transform:translateX(-90px) scale(.97);filter:blur(10px);transition:none}
+.slide.active{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity .5s,transform .7s var(--ease),filter .5s,visibility 0s}
+.slide.out-left{opacity:0;visibility:visible;transform:translateX(-90px) scale(.97);filter:blur(10px)}
+.slide.out-right{opacity:0;visibility:visible;transform:translateX(90px) scale(.97);filter:blur(10px)}
+.slide .a{opacity:0;transform:translateY(22px);transition:opacity .5s,transform .7s var(--ease)}
+.slide.active .a{opacity:1;transform:none;transition-delay:calc(var(--i,0)*80ms + 120ms)}
+.sgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;min-height:100%;align-items:center;max-width:1320px;margin:0 auto}
+.sgrid.one{grid-template-columns:1fr}
+.kicker{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px;color:var(--primary);background:var(--primary-soft);padding:6px 12px;border-radius:999px;letter-spacing:.02em}
+.slide h2{font-size:clamp(28px,3.4vw,46px);line-height:1.08;margin:14px 0 12px}
+.slide h1{font-size:clamp(44px,6.5vw,92px);line-height:.98;margin:18px 0 16px}
+.lead{font-size:clamp(16px,1.35vw,19px);color:var(--ink2);max-width:62ch;margin:0 0 18px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:var(--card);box-shadow:var(--shadow);font-weight:600;font-size:14px}
+.chip b{font-family:var(--f-mono);color:var(--primary)}
+.chip.fixed{background:var(--card2);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.chip.var{background:var(--primary-soft);box-shadow:inset 0 0 0 1.5px var(--line)}
+.step{display:flex;gap:14px;align-items:flex-start}
+.step .n{flex:none;width:30px;height:30px;border-radius:10px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:700;font-family:var(--f-head);font-size:14px}
+.step p{margin:3px 0 0;color:var(--ink2)}
+.note{font-size:14px;color:var(--ink2);background:var(--water-soft);border-left:4px solid var(--water);padding:10px 14px;border-radius:10px}
+.note.warn{background:var(--accent-soft);border-color:var(--accent)}
+.note.ok{background:var(--good-soft);border-color:var(--good)}
+/* math */
+.math{font-family:var(--f-head);font-size:clamp(18px,1.6vw,24px);font-weight:500;display:flex;flex-wrap:wrap;align-items:center;gap:8px;line-height:1.2}
+.math i{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400}
+.math .hl{background:var(--primary-soft);border-radius:8px;padding:2px 8px}
+.math.big{font-size:clamp(22px,2.1vw,32px)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px}
+.fr>span:first-child{padding:0 4px 3px}
+.fr>span:last-child{border-top:2px solid currentColor;padding:3px 4px 0}
+.rt{display:inline-flex;align-items:stretch;white-space:nowrap}
+.rt::before{content:"√";font-size:1.15em;margin-right:1px;line-height:1}
+.rt>span{border-top:2px solid currentColor;padding:2px 3px 0}
+.mrow{padding:10px 14px;border-radius:12px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line2)}
+.mrow .lbl{font-family:var(--f-body);font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;width:100%}
+/* tables */
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.t th,.t td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line2)}
+.t th{background:var(--card2);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.t td.n{font-family:var(--f-mono);text-align:right}
+.t tr:last-child td{border-bottom:0}
+.t tr.best td{background:var(--good-soft);font-weight:700}
+.tick{color:var(--good);font-weight:700}
+/* figure */
+.shot{margin:0;position:relative;cursor:zoom-in;border-radius:18px;background:var(--card);padding:10px;box-shadow:var(--shadow-lg);transform:rotate(1.2deg);transition:transform .4s var(--ease),box-shadow .4s}
+.shot:hover{transform:rotate(0) scale(1.015)}
+.shot img{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:10px;background:#fff;filter:contrast(1.18) brightness(1.07) saturate(.9)}
+.shot.wide img{max-height:56vh;object-fit:cover}
+.shot figcaption{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);padding:8px 4px 0;font-weight:500}
+.shot .tape{position:absolute;top:-12px;left:50%;width:110px;height:26px;margin-left:-55px;background:rgba(234,88,12,.25);transform:rotate(-3deg);border-radius:3px}
+.figs{display:grid;gap:16px}
+.figs.two{grid-template-columns:1fr 1fr}
+.figs.two .shot img{max-height:60vh}
+/* bottom nav */
+.navbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px 20px}
+.dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.dot{width:10px;height:10px;border-radius:99px;border:0;background:var(--line);padding:0;transition:width .35s var(--ease),background .35s;position:relative}
+.dot::after{content:"";position:absolute;inset:-10px}
+.dot.on{width:30px;background:var(--primary)}
+.counter{font-family:var(--f-mono);font-size:13px;color:var(--muted);min-width:56px;text-align:center}
+.hint{font-size:12.5px;color:var(--muted)}
+kbd{font-family:var(--f-mono);font-size:11px;background:var(--card);border-radius:6px;padding:2px 6px;box-shadow:inset 0 -2px 0 var(--line)}
+/* number line */
+.nl text{font-family:var(--f-mono);font-size:12px;fill:var(--ink2)}
+.nl .lab{font-family:var(--f-body);font-size:12.5px;font-weight:600;fill:var(--ink)}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar{display:grid;grid-template-columns:120px 1fr 110px;gap:12px;align-items:center;font-size:14px;font-weight:600}
+.bar .track{height:28px;border-radius:8px;background:var(--line2);overflow:hidden}
+.bar .fill{height:100%;border-radius:8px;width:0;transition:width 1.2s var(--ease) .5s}
+.slide.active .bar .fill{width:var(--w)}
+.bar .v{font-family:var(--f-mono);text-align:right}
+/* lightbox */
+#lb{position:fixed;inset:0;z-index:50;background:rgba(3,6,15,.92);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:24px;cursor:zoom-out}
+#lb.on{opacity:1;pointer-events:auto}
+#lb img{max-width:96vw;max-height:92vh;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.5);transform:scale(.92);transition:transform .35s var(--ease)}
+#lb.on img{transform:none}
+#lb .x{position:absolute;top:18px;right:18px;width:48px;height:48px;border-radius:14px;border:0;background:var(--card2);color:var(--ink);display:grid;place-items:center}
+
+/* ===== LAB ===== */
+#lab{display:none;opacity:0;transform:translateY(40px);transition:opacity .6s var(--ease),transform .7s var(--ease);padding:0 28px 80px;max-width:1400px;margin:0 auto}
+body.lab #lab{display:block}
+body.lab.lab-in #lab{opacity:1;transform:none}
+.lab-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;flex-wrap:wrap}
+.lab-head{margin:10px 0 22px}
+.lab-head h1{font-size:clamp(34px,4.4vw,58px);line-height:1.02;margin:12px 0 10px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:22px;align-items:start}
+.view{position:relative;padding:14px;overflow:hidden}
+.view canvas{display:block;width:100%;height:auto;aspect-ratio:2/1.05;border-radius:14px;background:radial-gradient(120% 90% at 30% 10%,#1C2650 0%,#111833 55%,#0A0F22 100%);box-shadow:inset 0 0 0 1px var(--line2)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);padding:10px 6px 2px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:22px;height:4px;border-radius:2px;display:inline-block}
+.delta{position:absolute;top:26px;left:26px;padding:8px 14px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-family:var(--f-mono);font-size:14px;opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:0 10px 20px -8px rgba(220,38,38,.6)}
+.delta.on{opacity:1;transform:none}
+.maxbadge{position:absolute;top:26px;right:26px;padding:8px 14px;border-radius:12px;background:var(--good);color:#fff;font-weight:700;font-size:13.5px;display:flex;gap:8px;align-items:center;opacity:0;transform:scale(.8);transition:opacity .3s,transform .3s var(--ease)}
+.maxbadge.on{opacity:1;transform:none}
+.stats{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:12px;margin-top:14px}
+.stat{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px}
+.stat .k{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat .v{font-family:var(--f-mono);font-weight:700;font-size:22px;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:13px;color:var(--muted);font-weight:500}
+.stat.hero{background:linear-gradient(135deg,var(--water-d),var(--water));color:#fff}
+.stat.hero .k,.stat.hero .v small{color:rgba(255,255,255,.85)}
+.stat.hero .v{font-size:32px}
+.meter{height:8px;border-radius:99px;background:rgba(255,255,255,.3);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .2s}
+.controls h3{font-size:20px;margin-bottom:4px}
+.controls .sub{font-size:13.5px;color:var(--ink2);margin:0 0 14px}
+.ctl{padding:12px 0;border-top:1px solid var(--line2)}
+.ctl:first-of-type{border-top:0}
+.ctl-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.ctl-h label{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.ctl-h label .sym{font-family:Georgia,serif;font-style:italic;color:var(--primary);font-size:17px;width:20px;text-align:center}
+.val{font-family:var(--f-mono);font-weight:700;font-size:15px;background:var(--primary-soft);color:var(--primary);padding:4px 10px;border-radius:9px;min-width:92px;text-align:right;font-variant-numeric:tabular-nums}
+.valbox{display:inline-flex;align-items:center;gap:2px;background:var(--primary-soft);border-radius:10px;padding:0 10px 0 2px;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .2s,background .2s;cursor:text}
+.valbox:hover{box-shadow:inset 0 0 0 1.5px var(--line)}
+.valbox:focus-within{box-shadow:inset 0 0 0 2px var(--primary);background:rgba(139,147,255,.2)}
+.valbox.err{box-shadow:inset 0 0 0 2px var(--red);background:var(--red-soft)}
+.valbox .unit{font-family:var(--f-mono);font-weight:700;font-size:14px;color:var(--primary);min-width:16px}
+.valbox svg{width:13px;height:13px;color:var(--muted);margin-left:6px;flex:none}
+input.val{border:0;background:transparent;outline:none;color:var(--primary);width:76px;min-width:0;padding:6px 4px;text-align:right;font-family:var(--f-mono);font-weight:700;font-size:15px}
+.verr{color:var(--red);font-size:12.5px;margin-top:4px;min-height:0}
+.verr:empty{display:none}
+.minmax{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-family:var(--f-mono);margin-top:4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;cursor:grab;--p:50%}
+input[type=range]:active{cursor:grabbing}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--primary) 0 var(--p),var(--line) var(--p) 100%)}
+input[type=range]::-moz-range-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--primary) 0 var(--p),var(--line) var(--p) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:#fff;border:4px solid var(--primary);box-shadow:0 4px 10px rgba(79,70,229,.35);transition:transform .15s}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--primary);box-shadow:0 4px 10px rgba(79,70,229,.35)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
+input[type=range].dragging{--c:var(--red)}
+input[type=range].dragging::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--red) 0 var(--p),var(--line) var(--p) 100%)}
+input[type=range].dragging::-webkit-slider-thumb{border-color:var(--red)}
+input[type=range].dragging::-moz-range-track{background:linear-gradient(90deg,var(--red) 0 var(--p),var(--line) var(--p) 100%)}
+.locked{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.lk{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--card2);box-shadow:inset 0 0 0 1.5px var(--line2);font-size:14px;color:var(--ink2);cursor:not-allowed}
+.lk span{display:flex;align-items:center;gap:8px;font-weight:600}
+.lk b{font-family:var(--f-mono);color:var(--ink)}
+.lk svg{width:16px;height:16px;color:var(--muted)}
+.checks{display:grid;gap:6px;margin:10px 0 0;font-size:13.5px}
+.checks div{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:9px;background:var(--good-soft);color:#BBF7D0}
+.checks div.bad{background:var(--red-soft);color:#FECACA}
+.checks b{font-family:var(--f-mono)}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:46px 0 16px;flex-wrap:wrap}
+.sec-h h2{font-size:clamp(24px,2.6vw,34px)}
+.sec-h p{margin:6px 0 0;color:var(--ink2);max-width:70ch}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.chartcard{padding:16px 16px 14px}
+.chartcard h3{font-size:17px}
+.chartcard .cap{font-size:12.5px;color:var(--muted);margin:2px 0 6px}
+.chartcard svg{display:block;width:100%;height:auto;touch-action:none}
+.chartcard .dv{margin-top:8px}
+.readout{font-size:13.5px;padding:9px 12px;border-radius:10px;background:var(--card2);margin-top:8px;color:var(--ink2);min-height:58px}
+.readout b{font-family:var(--f-mono)}
+.readout.up{background:var(--good-soft);color:#BBF7D0}
+.readout.down{background:var(--red-soft);color:#FECACA}
+.readout.zero{background:var(--accent-soft);color:#FED7AA}
+.ch .grid{stroke:rgba(139,147,255,.09);stroke-width:1}
+.ch .axis{stroke:#3B4675;stroke-width:1.2}
+.ch .zero{stroke:var(--ink2);stroke-width:1.5}
+.ch text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+.ch .ttl{font-family:var(--f-body);font-size:12px;font-weight:600;fill:var(--ink2)}
+.ch .ln{fill:none;stroke:var(--primary);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.ch .ln.d{stroke:var(--water)}
+.ch .out{fill:none;stroke:#5A6590;stroke-width:2;stroke-dasharray:5 5}
+.ch .band{fill:rgba(139,147,255,.06)}
+.ch .bandt{font-family:var(--f-body);font-size:11px;font-weight:600;fill:var(--primary)}
+.ch .pos{fill:rgba(74,222,128,.14)}
+.ch .neg{fill:rgba(248,113,113,.15)}
+.ch .post{font-family:var(--f-body);font-size:11.5px;font-weight:700;fill:var(--good)}
+.ch .negt{font-family:var(--f-body);font-size:11.5px;font-weight:700;fill:var(--red)}
+.ch .mx{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 4}
+.ch .mxd{fill:var(--accent);stroke:var(--card);stroke-width:2.5}
+.ch .mxt{font-family:var(--f-body);font-size:11.5px;font-weight:700;fill:var(--accent)}
+.ch .tan{stroke:var(--red);stroke-width:2;stroke-linecap:round}
+.ch .cur{fill:var(--primary);stroke:var(--card);stroke-width:3}
+.ch .curB{fill:var(--accent);stroke:var(--card);stroke-width:3}
+.ch .cross{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3}
+.ch .tip rect{fill:#050814;stroke:var(--line);rx:8}
+.ch .tip text{fill:#fff;font-size:11.5px}
+.ch .hit{fill:transparent;cursor:crosshair}
+/* compare */
+.cta{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:40px 24px;background:linear-gradient(135deg,#312E81,var(--primary) 55%,var(--water));color:#fff;border-radius:28px;box-shadow:var(--shadow-lg);margin-top:46px;position:relative;overflow:hidden}
+.cta h2{font-size:clamp(24px,3vw,40px)}
+.cta p{margin:0;color:rgba(255,255,255,.85);max-width:56ch}
+.cta .btn{background:#fff;color:#4338CA;box-shadow:0 6px 0 rgba(0,0,0,.25),0 18px 30px -10px rgba(0,0,0,.4);font-size:17px;padding:16px 26px}
+.cta .btn:active{transform:translateY(4px) scale(.98);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.cta .wave{position:absolute;left:0;right:0;bottom:-2px;height:60px;opacity:.25}
+dialog{border:0;background:var(--card);border-radius:24px;padding:0;max-width:760px;width:calc(100% - 32px);box-shadow:var(--shadow-lg);color:var(--ink)}
+dialog::backdrop{background:rgba(3,6,15,.75);backdrop-filter:blur(4px)}
+dialog[open]{animation:dlg .4s var(--ease)}
+@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.dlg{padding:26px}
+.dlg h2{font-size:26px;margin-bottom:4px}
+.dlg .sub{color:var(--ink2);margin:0 0 18px;font-size:14.5px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.seg button{border:0;border-radius:14px;padding:12px 8px;background:var(--card2);box-shadow:inset 0 0 0 2px var(--line2);font-weight:600;font-size:14px;min-height:48px;transition:all .2s}
+.seg button span{display:block;font-family:Georgia,serif;font-style:italic;font-size:18px;color:var(--primary)}
+.seg button[aria-pressed=true]{background:var(--primary-soft);box-shadow:inset 0 0 0 2px var(--primary)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{border-radius:18px;padding:16px;box-shadow:inset 0 0 0 2px var(--line2)}
+.opt.A{box-shadow:inset 0 0 0 2px var(--primary)}
+.opt.B{box-shadow:inset 0 0 0 2px var(--accent)}
+.opt h4{margin:0 0 10px;font-family:var(--f-head);font-size:16px;display:flex;align-items:center;gap:8px}
+.tag{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;color:#fff;font-weight:700;font-size:13px}
+.tag.A{background:var(--primary)}.tag.B{background:var(--accent)}
+.opt.B input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--accent) 0 var(--p),var(--line) var(--p) 100%)}
+.opt.B input[type=range]::-webkit-slider-thumb{border-color:var(--accent)}
+.opt.B input[type=range]::-moz-range-track{background:linear-gradient(90deg,var(--accent) 0 var(--p),var(--line) var(--p) 100%)}
+.numin{display:flex;align-items:center;gap:8px;margin-top:6px}
+.numin input{width:110px;font:inherit;font-family:var(--f-mono);font-weight:700;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card2);color:var(--ink)}
+.numin input:focus{outline:none;border-color:var(--primary)}
+.numin input.err{border-color:var(--red)}
+.err-msg{color:var(--red);font-size:12.5px;min-height:18px;margin-top:4px}
+.derived{font-size:12.5px;color:var(--ink2);margin-top:6px;font-family:var(--f-mono)}
+.dlg-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.lockline{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);align-items:center}
+.lockline span{display:inline-flex;align-items:center;gap:5px;background:var(--card2);border-radius:8px;padding:4px 8px;box-shadow:inset 0 0 0 1px var(--line2)}
+.lockline svg{width:13px;height:13px}
+#cmp{display:none;margin-top:26px}
+#cmp.on{display:block;animation:dlg .6s var(--ease)}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cmp-card{padding:14px}
+.cmp-card canvas{display:block;width:100%;height:auto;aspect-ratio:2/1.05;border-radius:12px;background:radial-gradient(120% 90% at 30% 10%,#1C2650 0%,#111833 60%,#0A0F22 100%)}
+.cmp-card h3{display:flex;align-items:center;gap:10px;font-size:18px;margin:4px 4px 10px}
+.verdict{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:18px}
+.verdict .big{font-family:var(--f-head);font-size:clamp(20px,2vw,28px);font-weight:700;line-height:1.2}
+.verdict .big em{font-style:normal;color:var(--primary)}
+.ctag{display:inline-block;padding:2px 8px;border-radius:7px;color:#fff;font-size:.8em}
+.ctag.A{background:var(--primary)}.ctag.B{background:var(--accent)}
+@media (max-width:1100px){
+  .sgrid{grid-template-columns:1fr;gap:22px;align-items:start}
+  .shot img{max-height:52vh}
+  .lab-grid,.charts,.cmp-grid,.verdict{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat.hero{grid-column:1/-1}
+}
+@media (max-width:640px){
+  .topbar,.navbar{padding-left:16px;padding-right:16px}
+  .stage{margin:0 16px}
+  #lab{padding:0 16px 60px}
+  .figs.two{grid-template-columns:1fr}
+  .opts,.seg{grid-template-columns:1fr 1fr}
+  .hint,.brand small{display:none}
+  .navbar .btn span{display:none}
+  .bar{grid-template-columns:90px 1fr 84px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+
+/* ---- ajustes tema oscuro ---- */
+.btn-primary{background:var(--primary-strong);box-shadow:0 6px 0 #312E81,0 14px 30px -8px rgba(99,102,241,.7)}
+.btn-primary:hover{background:#5458EE}
+.btn-primary:active{box-shadow:0 2px 0 #312E81}
+.btn-accent{background:var(--accent-strong);box-shadow:0 6px 0 #7C2D12,0 14px 30px -8px rgba(234,88,12,.6)}
+.btn-ghost{background:rgba(17,24,50,.8);backdrop-filter:blur(8px)}
+.btn-ghost .ripple{background:rgba(139,147,255,.3)}
+.brand .logo{background:var(--primary-strong);box-shadow:0 4px 0 #312E81,0 0 24px rgba(99,102,241,.45)}
+.step .n{background:var(--primary-strong)}
+.tag.A,.ctag.A{background:var(--primary-strong)}.tag.B,.ctag.B{background:var(--accent-strong)}
+.delta{background:var(--red-strong)}
+.maxbadge{background:var(--good-strong);box-shadow:0 0 24px rgba(74,222,128,.35)}
+.card,.stat,table.t,.chip{border:1px solid rgba(139,147,255,.10);box-shadow:0 14px 34px -14px rgba(0,0,0,.75)}
+.card,.stat{background:linear-gradient(180deg,#141C3A,#0F1630)}
+.stat.hero{background:linear-gradient(135deg,#075985,#0284C7 55%,#22D3EE);border:0;box-shadow:0 18px 40px -16px rgba(14,165,233,.55)}
+.shot{background:#141C3A;border:1px solid rgba(139,147,255,.12)}
+.chip.var{background:var(--primary-soft)}
+.slide h1 span,.lab-head h1{text-shadow:0 0 40px rgba(99,102,241,.35)}
+.progress{box-shadow:0 0 14px rgba(56,189,248,.7)}
+.dot{background:#28325A}
+.dot.on{background:var(--primary);box-shadow:0 0 12px rgba(139,147,255,.7)}
+input[type=range]::-webkit-slider-thumb{background:#0B1020;box-shadow:0 0 0 4px rgba(139,147,255,.18),0 4px 12px rgba(0,0,0,.6)}
+input[type=range]::-moz-range-thumb{background:#0B1020}
+.cta{background:linear-gradient(135deg,#1E1B4B,#4338CA 55%,#0284C7);border:1px solid rgba(139,147,255,.25)}
+.lk,.mrow,.seg button,.lockline span,.chip.fixed{background:var(--card2)}
+.note b{color:var(--ink)}
+kbd{background:var(--card2);color:var(--ink)}
+.bar .track{background:#1E2747}
+.seg button[aria-pressed=true]{background:rgba(139,147,255,.18)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s7 7.3 7 12.3a7 7 0 0 1-14 0c0-5 7-12.3 7-12.3z"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 0 0 6 0L6 7zM18 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.3 5.5 22l1.7-7.4-5.7-5 7.5-.7z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<!-- ================= PRESENTACIÓN ================= -->
+<div id="deck" aria-roledescription="presentación">
+  <div class="progress" id="prog"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M3 6h18l-5 12H8z"/><path d="M6 11h12" stroke-opacity=".6"/></svg></div>
+      <div>Canal trapezoidal<small>Cálculo Diferencial y Pensamiento Matemático III · Caso 05</small></div>
+    </div>
+    <button class="btn btn-ghost" id="toLab"><svg><use href="#i-flask"/></svg><span>Ir a la simulación</span></button>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <!-- 1 Portada -->
+    <section class="slide" aria-label="Portada">
+      <div class="sgrid">
+        <div>
+          <span class="kicker a">Proyecto final · Caso 05</span>
+          <h1 class="a">Canal<br><span style="color:var(--primary)">trapezoidal</span></h1>
+          <p class="lead a">¿Qué inclinación de las paredes permite retener la <b>mayor cantidad de agua</b> usando siempre los mismos paneles? Aquí mostramos todo el proceso: del croquis al máximo con derivadas, la comparación con un canal rectangular y el plano final.</p>
+          <div class="row a">
+            <span class="chip">Volumen máximo <b>701.48 cm³</b></span>
+            <span class="chip">Inclinación <b>θ = 30°</b></span>
+            <span class="chip">Proyección <b>x = 3 cm</b></span>
+          </div>
+          <p class="hint a" style="margin-top:22px">Usa el botón <b>Siguiente</b> o las teclas <kbd>→</kbd> <kbd>←</kbd></p>
+        </div>
+        <figure class="shot wide a" data-src="img/encargo.jpg"><span class="tape"></span>
+          <img src="img/encargo.jpg" alt="Canal con paredes inclinadas lleno de agua sobre una mesa">
+          <figcaption><span>Referencia ilustrativa del encargo</span><span>clic para ampliar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 2 Encargo -->
+    <section class="slide" aria-label="El encargo">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">01 · El encargo</span>
+          <h2 class="a">Un canal corto para retener agua en reposo</h2>
+          <p class="lead a">Las paredes se inclinan <b>simétricamente hacia afuera</b> sin cortarlas. Nosotros elegimos la inclinación que retiene más agua.</p>
+          <table class="t a">
+            <tr><th>Elemento</th><th>Condición</th></tr>
+            <tr><td>Largo del canal</td><td><b>15 cm</b> interiores entre extremos cerrados</td></tr>
+            <tr><td>Base</td><td><b>6 cm</b> de ancho</td></tr>
+            <tr><td>Cada pared</td><td><b>6 cm</b> de longitud transversal</td></tr>
+            <tr><td>Ancho total</td><td>máximo <b>14 cm</b></td></tr>
+            <tr><td>Altura vertical</td><td>mínimo <b>4 cm</b></td></tr>
+            <tr><td>Modelo</td><td>superficies sin espesor, extremos cerrados</td></tr>
+          </table>
+        </div>
+        <figure class="shot a" data-src="img/croquis_ref.jpg"><span class="tape"></span>
+          <img src="img/croquis_ref.jpg" alt="Croquis de referencia de la sección trapezoidal">
+          <figcaption><span>Croquis de referencia del caso</span><span>clic para ampliar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 3 Croquis -->
+    <section class="slide" aria-label="Croquis y variables">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">02 · Croquis y variables</span>
+          <h2 class="a">Dibujamos el canal y elegimos <i style="font-family:Georgia,serif">x</i> como variable</h2>
+          <p class="lead a">La pared, su proyección horizontal y la altura son magnitudes distintas. Elegimos la <b>proyección horizontal de cada pared</b> para describir la inclinación.</p>
+          <div class="a"><div style="font-weight:600;font-size:13px;color:var(--muted);margin-bottom:8px">MEDIDAS FIJAS</div>
+            <div class="row"><span class="chip fixed">Largo <b>15 cm</b></span><span class="chip fixed">Base <b>6 cm</b></span><span class="chip fixed">Pared <b>6 cm</b></span><span class="chip fixed">Ancho máx. <b>14 cm</b></span><span class="chip fixed">Altura mín. <b>4 cm</b></span></div></div>
+          <div class="a"><div style="font-weight:600;font-size:13px;color:var(--muted);margin-bottom:8px">VARIABLES</div>
+            <div class="row"><span class="chip var"><i style="font-family:Georgia,serif">x</i> = proyección horizontal (cm)</span><span class="chip var"><i style="font-family:Georgia,serif">h</i> = altura vertical (cm)</span></div></div>
+          <div class="mrow math a"><span class="lbl">Del croquis</span>Ancho total = 6 + 2<i>x</i> &nbsp;·&nbsp; <i>h</i> = <span class="rt"><span>6² − <i>x</i>²</span></span> = <span class="rt"><span>36 − <i>x</i>²</span></span></div>
+        </div>
+        <figure class="shot a" data-src="img/pag2.jpg"><span class="tape"></span>
+          <img src="img/pag2.jpg" alt="Cuaderno: croquis del canal con ancho total 6+2x y altura h">
+          <figcaption><span>Cuaderno · Avance #1, croquis</span><span>clic para ampliar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 4 Relaciones -->
+    <section class="slide" aria-label="Relaciones geométricas">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">03 · Relaciones geométricas</span>
+          <h2 class="a">La altura depende de la inclinación</h2>
+          <div class="step a"><div class="n">1</div><div><b>Abertura superior</b><p>Es igual al ancho total: la base interior más las dos proyecciones.</p>
+            <div class="math" style="margin-top:6px"><i>A<sub>s</sub></i> = 6 + <i>x</i> + <i>x</i> = <span class="hl">6 + 2<i>x</i></span></div></div></div>
+          <div class="step a"><div class="n">2</div><div><b>Altura con Pitágoras</b><p>Cada pared es la hipotenusa (6 cm) de un triángulo con catetos <i>x</i> y <i>h</i>.</p>
+            <div class="math" style="margin-top:6px"><i>x</i>² + <i>h</i>² = 6² &nbsp;⇒&nbsp; <span class="hl"><i>h</i> = <span class="rt"><span>36 − <i>x</i>²</span></span></span></div></div></div>
+          <div class="note warn a"><b>¿Por qué no se elige la altura libremente?</b> La pared siempre mide 6 cm: si se abre más (crece <i>x</i>), baja la altura <i>h</i>. Las dos quedan amarradas por Pitágoras.</div>
+        </div>
+        <figure class="shot a" data-src="img/pag1.jpg"><span class="tape"></span>
+          <img src="img/pag1.jpg" alt="Cuaderno: medidas fijas, abertura superior, altura de los triángulos y restricciones">
+          <figcaption><span>Cuaderno · medidas fijas y relaciones</span><span>clic para ampliar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 5 Dominio -->
+    <section class="slide" aria-label="Restricciones y dominio">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">04 · Restricciones y dominio</span>
+          <h2 class="a">Traducimos cada condición a una desigualdad</h2>
+          <div class="row a" style="gap:10px">
+            <div class="mrow math" style="flex:1;min-width:230px"><span class="lbl">Ancho máximo</span>6 + 2<i>x</i> ≤ 14 ⇒ <span class="hl"><i>x</i> ≤ 4</span></div>
+            <div class="mrow math" style="flex:1;min-width:230px"><span class="lbl">Altura mínima</span><span class="rt"><span>36 − <i>x</i>²</span></span> ≥ 4 ⇒ <i>x</i> ≤ <span class="rt"><span>20</span></span> ≈ 4.47</div>
+          </div>
+          <div class="row a" style="gap:10px">
+            <div class="mrow math" style="flex:1;min-width:230px"><span class="lbl">Inclinación hacia afuera</span><i>x</i> &gt; 0</div>
+            <div class="mrow math" style="flex:1;min-width:230px"><span class="lbl">La pared es la hipotenusa</span><i>x</i> &lt; 6</div>
+          </div>
+          <svg class="nl a" viewBox="0 0 560 170" role="img" aria-label="Recta numérica: la intersección de las restricciones es 0 menor que x menor o igual a 4">
+            <g id="nlg"></g>
+          </svg>
+          <div class="note ok a"><b>Dominio: 0 &lt; x ≤ 4.</b> La condición más estricta es el ancho de la mesa. En <i>x</i> = 0 las paredes quedarían verticales (no se inclinan hacia afuera); en <i>x</i> = 4 el canal mide exactamente 14 cm.</div>
+        </div>
+        <figure class="shot a" data-src="img/pag1.jpg"><span class="tape"></span>
+          <img src="img/pag1.jpg" alt="Cuaderno: restricciones de ancho, altura y dominio">
+          <figcaption><span>Cuaderno · restricciones y dominio</span><span>clic para ampliar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 6 Función -->
+    <section class="slide" aria-label="Función de capacidad">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">05 · Función de capacidad</span>
+          <h2 class="a">El área del trapecio por el largo nos da el volumen</h2>
+          <p class="lead a">La sección transversal es un trapecio: base mayor 6 + 2<i>x</i>, base menor 6 y altura <i>h</i>.</p>
+          <div class="mrow math a"><span class="lbl">Área de la sección</span><i>A</i> = <span class="fr"><span>(<i>B</i> + <i>b</i>)·<i>h</i></span><span>2</span></span> = <span class="fr"><span>(6 + 2<i>x</i> + 6)<span class="rt"><span>36 − <i>x</i>²</span></span></span><span>2</span></span> = <span class="hl">(6 + <i>x</i>)<span class="rt"><span>36 − <i>x</i>²</span></span></span> cm²</div>
+          <div class="mrow math big a" style="background:var(--primary-soft)"><span class="lbl">Volumen (capacidad) con 15 cm de largo</span><i>V</i>(<i>x</i>) = 15 (6 + <i>x</i>) <span class="rt"><span>36 − <i>x</i>²</span></span> &nbsp;cm³</div>
+          <div class="note a">Una sola variable: todo depende de <i>x</i>. El área se mide en cm² y el volumen en cm³.</div>
+        </div>
+        <figure class="shot a" data-src="img/pag3.jpg"><span class="tape"></span>
+          <img src="img/pag3.jpg" alt="Cuaderno: función de capacidad y comprobación de una posición viable">
+          <figcaption><span>Cuaderno · función de capacidad</span><span>clic para ampliar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 7 Posición viable -->
+    <section class="slide" aria-label="Posición viable">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">06 · Comprobación de una posición viable</span>
+          <h2 class="a">Probamos con <i style="font-family:Georgia,serif">x</i> = 2 cm</h2>
+          <table class="t a">
+            <tr><th>Medida</th><th>Cálculo</th><th style="text-align:right">Resultado</th><th>¿Cumple?</th></tr>
+            <tr><td>Abertura</td><td>6 + 2(2)</td><td class="n">10 cm</td><td class="tick">10 ≤ 14 ✓</td></tr>
+            <tr><td>Altura</td><td>√(36 − 4) = √32</td><td class="n">5.66 cm</td><td class="tick">5.66 ≥ 4 ✓</td></tr>
+            <tr><td>Área</td><td>(10 + 6)(5.66) / 2</td><td class="n">45.26 cm²</td><td></td></tr>
+            <tr><td>Volumen</td><td>45.26 × 15</td><td class="n">678.8 cm³</td><td></td></tr>
+          </table>
+          <div class="note ok a">x = 2 está dentro del dominio (0, 4] y respeta el ancho de la mesa, la altura mínima y los paneles de 6 cm: <b>es una posición viable</b>. Todavía no sabemos si es la mejor.</div>
+        </div>
+        <figure class="shot a" data-src="img/pag3.jpg"><span class="tape"></span>
+          <img src="img/pag3.jpg" alt="Cuaderno: comprobación con x igual a 2">
+          <figcaption><span>Cuaderno · comprobación x = 2</span><span>clic para ampliar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 8 Derivada -->
+    <section class="slide" aria-label="Derivada">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">07 · Segunda entrega · Derivada</span>
+          <h2 class="a">Derivamos con regla del producto y de la cadena</h2>
+          <div class="mrow math a"><span class="lbl">Producto</span><i>V'</i> = 15 [ <span class="rt"><span>36 − <i>x</i>²</span></span> + (6 + <i>x</i>) · <span class="fr"><span>−<i>x</i></span><span><span class="rt"><span>36 − <i>x</i>²</span></span></span></span> ]</div>
+          <div class="mrow math a"><span class="lbl">Común denominador</span><i>V'</i> = 15 · <span class="fr"><span>(36 − <i>x</i>²) + (−6<i>x</i> − <i>x</i>²)</span><span><span class="rt"><span>36 − <i>x</i>²</span></span></span></span></div>
+          <div class="mrow math big a" style="background:var(--primary-soft)"><span class="lbl">Derivada simplificada</span><i>V'</i>(<i>x</i>) = 15 · <span class="fr"><span>36 − 6<i>x</i> − 2<i>x</i>²</span><span><span class="rt"><span>36 − <i>x</i>²</span></span></span></span></div>
+          <div class="note a">La derivada mide qué tan rápido cambia el volumen cuando abrimos un poco las paredes: si es positiva el volumen sube, si es negativa baja.</div>
+        </div>
+        <figure class="shot a" data-src="img/pag4.jpg"><span class="tape"></span>
+          <img src="img/pag4.jpg" alt="Cuaderno: derivación de la función de volumen">
+          <figcaption><span>Cuaderno · derivación de la función</span><span>clic para ampliar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 9 Candidatos -->
+    <section class="slide" aria-label="Candidatos y máximo global">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">08 · Candidatos y máximo global</span>
+          <h2 class="a">La derivada se hace cero en <i style="font-family:Georgia,serif">x</i> = 3</h2>
+          <div class="mrow math a"><span class="lbl">V'(x) = 0</span>36 − 6<i>x</i> − 2<i>x</i>² = 0 ⇒ −2(<i>x</i>² + 3<i>x</i> − 18) = 0 ⇒ (<i>x</i> + 6)(<i>x</i> − 3) = 0</div>
+          <div class="row a" style="gap:10px"><span class="chip" style="text-decoration:line-through;color:var(--muted)">x = −6 · fuera del dominio</span><span class="chip" style="box-shadow:inset 0 0 0 2px var(--accent)">x = 3 · candidato <b>✓</b></span></div>
+          <table class="t a">
+            <tr><th>x (cm)</th><th>Tipo</th><th style="text-align:right">V(x) cm³</th></tr>
+            <tr><td>x → 0⁺</td><td>extremo (paredes verticales)</td><td class="n">→ 540.00</td></tr>
+            <tr class="best"><td>3</td><td>punto crítico</td><td class="n">701.48*</td></tr>
+            <tr><td>4</td><td>extremo (ancho 14 cm)</td><td class="n">670.82</td></tr>
+          </table>
+          <p class="hint a" style="margin:0">* En el cuaderno quedó 701.46 cm³ al redondear √27 ≈ 5.196; con todos los decimales, V(3) = 135√27 = 701.48 cm³.</p>
+        </div>
+        <div class="card a" style="padding:14px">
+          <div style="font-weight:700;font-family:var(--f-head);margin:2px 6px 4px">V(x) en el dominio — crece, se detiene y baja</div>
+          <svg class="ch" id="slideChart" viewBox="0 0 560 300" role="img" aria-label="Gráfica de V de x con máximo en x igual a 3"></svg>
+          <div class="note ok" style="margin-top:8px">V' &gt; 0 en (0, 3) y V' &lt; 0 en (3, 4]: el volumen sube y luego baja. <b>Máximo global en x = 3 cm.</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Comparación posiciones -->
+    <section class="slide" aria-label="Comparación de dos posiciones">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">09 · Otra inclinación viable</span>
+          <h2 class="a">x = 3 contra x = 2</h2>
+          <table class="t a">
+            <tr><th>Medida</th><th style="text-align:right">x = 3 (máx.)</th><th style="text-align:right">x = 2</th></tr>
+            <tr><td>Abertura superior</td><td class="n">12 cm</td><td class="n">10 cm</td></tr>
+            <tr><td>Altura vertical</td><td class="n">5.196 cm</td><td class="n">5.657 cm</td></tr>
+            <tr><td>Área de la sección</td><td class="n">46.765 cm²</td><td class="n">45.255 cm²</td></tr>
+            <tr class="best"><td>Volumen</td><td class="n">701.48 cm³</td><td class="n">678.82 cm³</td></tr>
+          </table>
+          <div class="mrow math a" style="background:var(--accent-soft)"><span class="lbl">Diferencia de volumen prevista</span>701.48 − 678.82 = <span class="hl" style="background:var(--card)">22.66 cm³</span></div>
+          <div class="note warn a">Aunque x = 2 es <b>más alto</b>, retiene menos agua: lo que se gana de altura se pierde en abertura.</div>
+        </div>
+        <figure class="shot a" data-src="img/pag4.jpg"><span class="tape"></span>
+          <img src="img/pag4.jpg" alt="Cuaderno: comparación entre x=3 y x=2">
+          <figcaption><span>Cuaderno · comparación con otra inclinación</span><span>clic para ampliar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 11 Rectangular -->
+    <section class="slide" aria-label="Canal rectangular">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">10 · Comparación con un canal rectangular</span>
+          <h2 class="a">La misma lámina de 18 cm, doblada en rectángulo</h2>
+          <div class="mrow math a"><span class="lbl">Lámina</span><i>b</i> + 2<i>h</i> = 18 ⇒ <i>b</i> = 18 − 2<i>h</i></div>
+          <div class="mrow math a"><span class="lbl">Capacidad en una variable</span><i>V</i>(<i>h</i>) = 15·<i>h</i>(18 − 2<i>h</i>) = <span class="hl">270<i>h</i> − 30<i>h</i>²</span></div>
+          <div class="mrow math a"><span class="lbl">Dominio</span><i>h</i> ≥ 4 · <i>b</i> ≤ 14 ⇒ <i>h</i> ≥ 2 · <i>b</i> &gt; 0 ⇒ <i>h</i> &lt; 9 &nbsp;⇒&nbsp; <span class="hl">[4, 9)</span></div>
+          <div class="mrow math a"><span class="lbl">Derivada</span><i>V'</i> = 270 − 60<i>h</i> = 0 ⇒ <span class="hl"><i>h</i> = 4.5 cm</span>, <i>b</i> = 9 cm</div>
+          <div class="note ok a">V(4) = 600 cm³ y V(4.5) = <b>607.5 cm³</b> → máximo global del rectangular (V(h) → 0 cuando h → 9).</div>
+        </div>
+        <figure class="shot a" data-src="img/pag5.jpg"><span class="tape"></span>
+          <img src="img/pag5.jpg" alt="Cuaderno: canal rectangular, función y derivada">
+          <figcaption><span>Cuaderno · canal rectangular</span><span>clic para ampliar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 12 Trap vs rect -->
+    <section class="slide" aria-label="Trapezoidal contra rectangular">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">11 · ¿Cuál conviene?</span>
+          <h2 class="a">El trapezoidal retiene 15.47 % más</h2>
+          <table class="t a">
+            <tr><th>Elemento</th><th style="text-align:right">Trapezoidal</th><th style="text-align:right">Rectangular</th></tr>
+            <tr><td>Ancho de lámina</td><td class="n">18 cm</td><td class="n">18 cm</td></tr>
+            <tr><td>Altura</td><td class="n">5.196 cm</td><td class="n">4.5 cm</td></tr>
+            <tr><td>Abertura superior</td><td class="n">12 cm</td><td class="n">9 cm</td></tr>
+            <tr><td>Base</td><td class="n">6 cm</td><td class="n">9 cm</td></tr>
+            <tr><td>Área</td><td class="n">46.765 cm²</td><td class="n">40.5 cm²</td></tr>
+            <tr class="best"><td>Volumen</td><td class="n">701.48 cm³</td><td class="n">607.5 cm³</td></tr>
+          </table>
+          <div class="bars a">
+            <div class="bar"><span>Trapezoidal</span><div class="track"><div class="fill" style="--w:100%;background:var(--primary)"></div></div><span class="v">701.48</span></div>
+            <div class="bar"><span>Rectangular</span><div class="track"><div class="fill" style="--w:86.6%;background:#5A6590"></div></div><span class="v">607.50</span></div>
+          </div>
+          <div class="mrow math a" style="background:var(--good-soft)"><span class="lbl">Aumento porcentual · recomendación: trapezoidal</span><span class="fr"><span>701.48 − 607.5</span><span>607.5</span></span> × 100 = <span class="hl" style="background:var(--card)">15.47 %</span></div>
+        </div>
+        <figure class="shot a" data-src="img/pag6.jpg"><span class="tape"></span>
+          <img src="img/pag6.jpg" alt="Cuaderno: tabla comparativa, aumento porcentual y croquis rectangular">
+          <figcaption><span>Cuaderno · comparación de capacidades</span><span>clic para ampliar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 13 Ángulo -->
+    <section class="slide" aria-label="De x al ángulo">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">12 · Ajuste de medidas</span>
+          <h2 class="a">Para construir medimos un ángulo, no una proyección</h2>
+          <p class="lead a">En el triángulo de la pared: hipotenusa 6 cm, cateto opuesto <i>x</i> y cateto adyacente <i>h</i>.</p>
+          <div class="mrow math a"><span class="lbl">Trigonometría</span>sin θ = <span class="fr"><span><i>x</i></span><span>6</span></span> ⇒ θ = sin⁻¹(<i>x</i>/6) &nbsp;·&nbsp; <i>x</i> = 6 sin θ &nbsp;·&nbsp; <i>h</i> = 6 cos θ</div>
+          <div class="row a"><span class="chip">x = 3 → <b>θ = 30°</b></span><span class="chip">x = 2 → <b>θ = 19.47° ≈ 20°</b></span></div>
+          <table class="t a">
+            <tr><th>Instrumento</th><th>Para medir</th><th>Menor división</th></tr>
+            <tr><td>Transportador</td><td>inclinación θ</td><td class="n" style="text-align:left">1°</td></tr>
+            <tr><td>Regla</td><td>paneles y secciones</td><td class="n" style="text-align:left">1 mm</td></tr>
+            <tr><td>Vaso / probeta graduada</td><td>agua retenida</td><td class="n" style="text-align:left">mL</td></tr>
+          </table>
+          <div class="note a">Con un transportador de 1° no podemos marcar 19.47°, por eso la segunda posición se redondea a <b>20°</b> y se recalcula.</div>
+        </div>
+        <div class="figs two a">
+          <figure class="shot" data-src="img/pag6.jpg" style="transform:rotate(-1.5deg)"><img src="img/pag6.jpg" alt="Cuaderno: ángulo con seno"><figcaption><span>θ = sin⁻¹(x/6)</span></figcaption></figure>
+          <figure class="shot" data-src="img/pag7.jpg"><img src="img/pag7.jpg" alt="Cuaderno: instrumentos de medición y recálculo con 30 grados"><figcaption><span>Instrumentos</span></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 Recalculo 20 -->
+    <section class="slide" aria-label="Recálculo con 20 grados">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">13 · Teórico vs. construcción</span>
+          <h2 class="a">Recalculamos la segunda posición con θ = 20°</h2>
+          <div class="mrow math a"><span class="lbl">θ = 20°</span><i>x</i> = 6 sin 20° = 2.052 cm · <i>h</i> = 6 cos 20° = 5.638 cm · <i>A<sub>s</sub></i> = 10.104 cm</div>
+          <table class="t a">
+            <tr><th>Posición</th><th style="text-align:right">θ</th><th style="text-align:right">x</th><th style="text-align:right">h</th><th style="text-align:right">Abertura</th><th style="text-align:right">Volumen</th></tr>
+            <tr><td>1 · teórica</td><td class="n">30°</td><td class="n">3</td><td class="n">5.196</td><td class="n">12</td><td class="n">701.48</td></tr>
+            <tr class="best"><td>1 · a construir</td><td class="n">30°</td><td class="n">3</td><td class="n">5.196</td><td class="n">12</td><td class="n">701.48</td></tr>
+            <tr><td>2 · teórica</td><td class="n">19.47°</td><td class="n">2</td><td class="n">5.657</td><td class="n">10</td><td class="n">678.82</td></tr>
+            <tr><td>2 · a construir</td><td class="n">20°</td><td class="n">2.052</td><td class="n">5.638</td><td class="n">10.104</td><td class="n">680.99</td></tr>
+          </table>
+          <div class="note a">En la posición 1 el ángulo exacto (30°) sí se puede medir, así que no cambia. En la 2, redondear a 20° agrega ≈ 2.2 cm³. <span style="color:var(--muted)">(En el cuaderno se anotó 681.47 cm³ por redondeo del área; con más decimales da 680.99 cm³.)</span></div>
+        </div>
+        <figure class="shot a" data-src="img/pag8.jpg"><span class="tape"></span>
+          <img src="img/pag8.jpg" alt="Cuaderno: cálculo con 20 grados, tabla de alternativas y planos">
+          <figcaption><span>Cuaderno · θ = 20° y tabla de alternativas</span><span>clic para ampliar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 15 Plano -->
+    <section class="slide" aria-label="Plano y despiece">
+      <div class="sgrid">
+        <div class="stack">
+          <span class="kicker a">14 · Plano y despiece</span>
+          <h2 class="a">Mismos paneles, dos pares de extremos</h2>
+          <div class="step a"><div class="n">1</div><div><b>1 base de 6 × 15 cm</b> y <b>2 paredes de 6 × 15 cm</b><p>Son las mismas para las dos posiciones: nunca se recortan.</p></div></div>
+          <div class="step a"><div class="n">2</div><div><b>Unión flexible</b> (bisagra o cinta) entre la base y cada pared<p>Permite cambiar la inclinación girando las paredes.</p></div></div>
+          <div class="step a"><div class="n">3</div><div><b>Dos pares de extremos trapezoidales</b><p>Se cambian los extremos según la posición: uno para 30° y otro para 20°.</p></div></div>
+          <div class="card a" style="padding:12px">
+            <svg viewBox="0 0 560 190" id="plantillas" role="img" aria-label="Plantillas a escala de los extremos para 30 y 20 grados"></svg>
+          </div>
+        </div>
+        <figure class="shot a" data-src="img/pag8.jpg"><span class="tape"></span>
+          <img src="img/pag8.jpg" alt="Cuaderno: planos y medidas de las dos alternativas">
+          <figcaption><span>Cuaderno · planos y medidas</span><span>clic para ampliar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 16 Conclusión -->
+    <section class="slide" aria-label="Conclusión">
+      <div class="sgrid one" style="max-width:1100px">
+        <div class="stack" style="align-items:flex-start">
+          <span class="kicker a">Conclusión</span>
+          <h2 class="a" style="font-size:clamp(34px,4.5vw,62px)">Paredes a <span style="color:var(--primary)">30°</span>: el canal retiene <span style="color:var(--water-d)">701.48 cm³</span></h2>
+          <div class="stats a" style="width:100%;margin:0">
+            <div class="stat hero"><div class="k">Volumen máximo</div><div class="v">701.48 <small>cm³ ≈ 0.70 L</small></div></div>
+            <div class="stat"><div class="k">Proyección</div><div class="v">3 <small>cm</small></div></div>
+            <div class="stat"><div class="k">Altura</div><div class="v">5.196 <small>cm</small></div></div>
+            <div class="stat"><div class="k">Ancho total</div><div class="v">12 <small>cm</small></div></div>
+            <div class="stat"><div class="k">vs. rectangular</div><div class="v">+15.47 <small>%</small></div></div>
+          </div>
+          <p class="lead a" style="margin-top:8px">La derivada nos dijo dónde el volumen deja de crecer. Ahora puedes moverle tú a las medidas y verlo en la simulación.</p>
+          <button class="btn btn-accent a" id="toLab2" style="font-size:17px;padding:16px 24px"><svg><use href="#i-flask"/></svg>Abrir la simulación<svg class="arr"><use href="#i-right"/></svg></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="navbar" aria-label="Navegación de diapositivas">
+    <button class="btn btn-ghost" id="prev"><svg><use href="#i-left"/></svg><span>Anterior</span></button>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+      <div class="dots" id="dots"></div>
+      <div class="counter" id="counter">1 / 16</div>
+    </div>
+    <button class="btn btn-primary" id="next"><span id="nextLbl">Siguiente</span><svg class="arr"><use href="#i-right"/></svg></button>
+  </nav>
+</div>
+
+<!-- ================= SIMULACIÓN ================= -->
+<div id="lab">
+  <div class="lab-top">
+    <button class="btn btn-ghost" id="back"><svg><use href="#i-left"/></svg>Volver a la presentación</button>
+    <div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M3 6h18l-5 12H8z"/></svg></div><div>Simulador<small>Canal trapezoidal · L = 15 cm</small></div></div>
+  </div>
+  <div class="lab-head">
+    <span class="kicker">Simulación interactiva</span>
+    <h1>Mueve las paredes y mira cómo cambia el agua</h1>
+    <p class="lead">Arranca en la posición máxima calculada (θ = 30°). Mientras arrastras un slider, en <b style="color:var(--red)">rojo</b> se marca lo que se agrega o se quita; al soltarlo, el canal vuelve a su color normal.</p>
+  </div>
+
+  <div class="lab-grid">
+    <div>
+      <div class="card view">
+        <canvas id="cv" aria-label="Dibujo en perspectiva del canal con agua"></canvas>
+        <div class="delta" id="delta">ΔV = 0</div>
+        <div class="maxbadge" id="maxb"><svg width="16" height="16"><use href="#i-star"/></svg>¡Capacidad máxima!</div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--water)"></i>Agua retenida (la capacidad se mide al borde)</span>
+          <span><i class="sw" style="background:var(--red)"></i>Lo que se agrega / reduce al arrastrar</span>
+          <span><i class="sw" style="background:repeating-linear-gradient(90deg,#64748B 0 5px,transparent 5px 9px)"></i>Posición antes de arrastrar</span>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat hero"><div class="k">Volumen</div><div class="v"><span id="sV">701.48</span> <small>cm³</small></div><div class="meter"><i id="sBar" style="width:100%"></i></div><div class="k" style="margin-top:6px;text-transform:none;letter-spacing:0"><span id="sPct">100.0</span> % del máximo</div></div>
+        <div class="stat"><div class="k">Área sección</div><div class="v"><span id="sA">46.77</span> <small>cm²</small></div></div>
+        <div class="stat"><div class="k">Abertura</div><div class="v"><span id="sW">12.00</span> <small>cm</small></div></div>
+        <div class="stat"><div class="k">Altura</div><div class="v"><span id="sH">5.20</span> <small>cm</small></div></div>
+        <div class="stat"><div class="k">V'(x)</div><div class="v"><span id="sD">0.00</span></div></div>
+      </div>
+    </div>
+
+    <div class="card controls">
+      <h3>Medidas del canal</h3>
+      <p class="sub">Las cuatro están conectadas por la pared de 6 cm: si mueves una, las demás se ajustan solas. También puedes <b>escribir el valor</b> en el recuadro y presionar <kbd>Enter</kbd>.</p>
+      <div class="ctl"><div class="ctl-h"><label for="rT"><span class="sym">θ</span>Inclinación</label><label class="valbox" id="bT" title="Escribe un valor y presiona Enter"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><input class="val" id="oT" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Escribir la inclinación" aria-describedby="eT"><span class="unit" id="uT"></span></label></div><input type="range" id="rT" data-k="t"><div class="minmax"><span id="mT0"></span><span id="mT1"></span></div><div class="verr" id="eT" role="alert"></div></div>
+      <div class="ctl"><div class="ctl-h"><label for="rX"><span class="sym">x</span>Proyección horizontal</label><label class="valbox" id="bX" title="Escribe un valor y presiona Enter"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><input class="val" id="oX" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Escribir la proyección horizontal" aria-describedby="eX"><span class="unit" id="uX"></span></label></div><input type="range" id="rX" data-k="x"><div class="minmax"><span id="mX0"></span><span id="mX1"></span></div><div class="verr" id="eX" role="alert"></div></div>
+      <div class="ctl"><div class="ctl-h"><label for="rH"><span class="sym">h</span>Altura vertical</label><label class="valbox" id="bH" title="Escribe un valor y presiona Enter"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><input class="val" id="oH" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Escribir la altura vertical" aria-describedby="eH"><span class="unit" id="uH"></span></label></div><input type="range" id="rH" data-k="h"><div class="minmax"><span id="mH0"></span><span id="mH1"></span></div><div class="verr" id="eH" role="alert"></div></div>
+      <div class="ctl"><div class="ctl-h"><label for="rW"><span class="sym">W</span>Ancho total</label><label class="valbox" id="bW" title="Escribe un valor y presiona Enter"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><input class="val" id="oW" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Escribir el ancho total" aria-describedby="eW"><span class="unit" id="uW"></span></label></div><input type="range" id="rW" data-k="w"><div class="minmax"><span id="mW0"></span><span id="mW1"></span></div><div class="verr" id="eW" role="alert"></div></div>
+      <div class="locked" aria-label="Medidas fijas, no editables">
+        <div class="lk" title="Medida fija: no se puede editar"><span><svg><use href="#i-lock"/></svg>Pared (cada una)</span><b>6 cm</b></div>
+        <div class="lk" title="Medida fija: no se puede editar"><span><svg><use href="#i-lock"/></svg>Base</span><b>6 cm</b></div>
+        <div class="lk" title="Medida fija: no se puede editar"><span><svg><use href="#i-lock"/></svg>Longitud</span><b>15 cm</b></div>
+      </div>
+      <div class="checks" id="checks"></div>
+      <button class="btn btn-ghost" id="reset" style="width:100%;justify-content:center;margin-top:14px"><svg><use href="#i-reset"/></svg>Volver al máximo (θ = 30°)</button>
+    </div>
+  </div>
+
+  <div class="sec-h">
+    <div><h2>Volumen y su derivada</h2>
+    <p>Arriba: cómo cambia el volumen con cada medida (la línea roja es la tangente en tu punto). Abajo: la derivada. Cuando la derivada vale <b>0</b> el volumen ya no cambia —es el máximo— y después se vuelve negativa: el volumen baja. Pasa el cursor para ver valores; haz clic para mover el canal a ese punto.</p></div>
+  </div>
+  <div class="charts">
+    <div class="card chartcard"><h3>Volumen vs. proyección horizontal</h3><div class="cap">V(x) = 15(6 + x)√(36 − x²)</div><svg class="ch" id="c1"></svg>
+      <div class="cap dv">Derivada V'(x) (cm³ por cm)</div><svg class="ch" id="d1"></svg><div class="readout" id="r1"></div></div>
+    <div class="card chartcard"><h3>Volumen vs. inclinación</h3><div class="cap">V(θ) = 540(1 + sin θ) cos θ</div><svg class="ch" id="c2"></svg>
+      <div class="cap dv">Derivada V'(θ) (cm³ por grado)</div><svg class="ch" id="d2"></svg><div class="readout" id="r2"></div></div>
+    <div class="card chartcard"><h3>Volumen vs. altura</h3><div class="cap">V(h) = 15(6 + √(36 − h²))·h</div><svg class="ch" id="c3"></svg>
+      <div class="cap dv">Derivada V'(h) (cm³ por cm)</div><svg class="ch" id="d3"></svg><div class="readout" id="r3"></div></div>
+  </div>
+
+  <div class="cta">
+    <svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" width="100%" height="60"><path d="M0 30 Q150 0 300 30 T600 30 T900 30 T1200 30 V60 H0Z" fill="#fff"/></svg>
+    <svg width="40" height="40" style="color:#fff"><use href="#i-scale"/></svg>
+    <h2>¿Quieres comparar dos posibilidades?</h2>
+    <p>Elige qué medida quieres cambiar y dale un valor distinto a cada canal. Las medidas fijas (longitud, base y pared) no se pueden editar.</p>
+    <button class="btn" id="openCmp">Comparar dos canales<svg class="arr"><use href="#i-right"/></svg></button>
+  </div>
+
+  <section id="cmp" aria-live="polite">
+    <div class="sec-h"><div><h2>Comparación</h2><p id="cmpSub"></p></div>
+      <button class="btn btn-ghost" id="editCmp"><svg><use href="#i-reset"/></svg>Cambiar medidas</button></div>
+    <div class="cmp-grid">
+      <div class="card cmp-card"><h3><span class="tag A">A</span><span id="cAT"></span></h3><canvas id="cvA"></canvas><table class="t" id="tA" style="margin-top:12px;box-shadow:none"></table></div>
+      <div class="card cmp-card"><h3><span class="tag B">B</span><span id="cBT"></span></h3><canvas id="cvB"></canvas><table class="t" id="tB" style="margin-top:12px;box-shadow:none"></table></div>
+    </div>
+    <div class="verdict">
+      <div class="card stack"><div class="big" id="vText"></div><div class="bars" id="vBars"></div><div class="note" id="vNote"></div></div>
+      <div class="card chartcard"><h3 id="cmpChartT">Dónde quedan A y B</h3><div class="cap">Curva de volumen con la medida elegida</div><svg class="ch" id="cc"></svg></div>
+    </div>
+  </section>
+</div>
+
+<!-- dialog comparar -->
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form method="dialog" class="dlg" id="dlgForm">
+    <h2 id="dlgT">¿Qué medida quieres cambiarle?</h2>
+    <p class="sub">Elige una medida y escribe o desliza el valor para cada posibilidad. Las demás se calculan solas.</p>
+    <div class="seg" role="group" aria-label="Medida a comparar">
+      <button type="button" data-v="t" aria-pressed="true"><span>θ</span>Inclinación</button>
+      <button type="button" data-v="x" aria-pressed="false"><span>x</span>Proyección</button>
+      <button type="button" data-v="h" aria-pressed="false"><span>h</span>Altura</button>
+      <button type="button" data-v="w" aria-pressed="false"><span>W</span>Ancho total</button>
+    </div>
+    <div class="opts">
+      <div class="opt A"><h4><span class="tag A">A</span>Posibilidad A</h4>
+        <input type="range" id="qA"><div class="numin"><input id="nA" inputmode="decimal" aria-label="Valor A" aria-describedby="eA"><span class="u" id="uA"></span></div><div class="err-msg" id="eA"></div><div class="derived" id="dA"></div></div>
+      <div class="opt B"><h4><span class="tag B">B</span>Posibilidad B</h4>
+        <input type="range" id="qB"><div class="numin"><input id="nB" inputmode="decimal" aria-label="Valor B" aria-describedby="eB"><span class="u" id="uB"></span></div><div class="err-msg" id="eB"></div><div class="derived" id="dB"></div></div>
+    </div>
+    <div class="dlg-foot">
+      <div class="lockline"><span><svg><use href="#i-lock"/></svg>Longitud 15 cm</span><span><svg><use href="#i-lock"/></svg>Base 6 cm</span><span><svg><use href="#i-lock"/></svg>Pared 6 cm</span></div>
+      <div class="row" style="gap:10px"><button class="btn btn-ghost" value="cancel" type="button" id="dlgCancel">Cancelar</button><button class="btn btn-primary" type="button" id="dlgGo">Comparar<svg class="arr"><use href="#i-right"/></svg></button></div>
+    </div>
+  </form>
+</dialog>
+
+<div id="lb" role="dialog" aria-label="Imagen ampliada"><button class="x" aria-label="Cerrar"><svg width="22" height="22"><use href="#i-x"/></svg></button><img alt=""></div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D2R=Math.PI/180, L=15, P=6, B=6;
+
+/* ---------- modelo ---------- */
+const hOf=x=>Math.sqrt(Math.max(0,36-x*x));
+const V=x=>15*(6+x)*hOf(x);
+const Aof=x=>(6+x)*hOf(x);
+const dVx=x=>15*(36-6*x-2*x*x)/hOf(x);
+const thOf=x=>Math.asin(x/6)/D2R;
+const xOfT=t=>6*Math.sin(t*D2R);
+const xOfH=h=>Math.sqrt(Math.max(0,36-h*h));
+const xOfW=w=>(w-6)/2;
+const Vt=t=>V(xOfT(t));
+const dVt=t=>540*(Math.cos(2*t*D2R)-Math.sin(t*D2R))*D2R;
+const Vh=h=>V(xOfH(h));
+const dVh=h=>{const s=xOfH(h);return 15*((6+s)-h*h/s)};
+const XMIN=0.05, XMAX=4, XOPT=3, VMAX=V(3);
+const fmt=(n,d=2)=>(Math.abs(n)<5e-10?0:n).toFixed(d);
+const sgn=n=>(n>=0?'+':'−')+fmt(Math.abs(n));
+
+/* rango de cada medida, expresado en x */
+const VARS={
+  t:{name:'Inclinación',sym:'θ',unit:'°',d:2,toX:xOfT,fromX:thOf,min:thOf(XMIN),max:thOf(XMAX),step:0.01},
+  x:{name:'Proyección horizontal',sym:'x',unit:'cm',d:2,toX:v=>v,fromX:x=>x,min:XMIN,max:XMAX,step:0.01},
+  h:{name:'Altura',sym:'h',unit:'cm',d:3,toX:xOfH,fromX:hOf,min:hOf(XMAX),max:hOf(XMIN),step:0.001},
+  w:{name:'Ancho total',sym:'W',unit:'cm',d:2,toX:xOfW,fromX:x=>6+2*x,min:6+2*XMIN,max:6+2*XMAX,step:0.01}
+};
+
+/* ---------- ripple ---------- */
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.btn'); if(!b||b.disabled) return;
+  const r=b.getBoundingClientRect(), s=Math.max(r.width,r.height);
+  const sp=document.createElement('span'); sp.className='ripple';
+  sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
+  b.appendChild(sp); setTimeout(()=>sp.remove(),650);
+});
+const pulse=b=>{b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')};
+
+/* =========================================================
+   GRÁFICAS (SVG)
+   ========================================================= */
+let uid=0;
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+function niceTicks(a,b,n=5){const span=b-a,step0=span/n,mag=Math.pow(10,Math.floor(Math.log10(step0)));const f=step0/mag;const step=(f<1.5?1:f<3?2:f<7?5:10)*mag;const out=[];for(let v=Math.ceil(a/step)*step;v<=b+1e-9;v+=step)out.push(+v.toFixed(10));return out}
+
+function Plot(svg,o){
+  const W=560,H=o.h||260,m={l:56,r:16,t:16,b:40};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML='';
+  const id='c'+(++uid);
+  const N=260, pts=[];
+  for(let i=0;i<=N;i++){const t=o.t0+(o.t1-o.t0)*i/N;pts.push([t,o.f(t)])}
+  let y0,y1;
+  if(o.yr){[y0,y1]=o.yr}else{
+    const ys=pts.map(p=>p[1]).filter(isFinite);y0=Math.min(...ys);y1=Math.max(...ys);
+    if(o.deriv){y0=Math.min(y0,0);y1=Math.max(y1,0)}
+    const pad=(y1-y0)*0.1;y0-=pad;y1+=pad;
+  }
+  const sx=t=>m.l+(t-o.t0)/(o.t1-o.t0)*(W-m.l-m.r);
+  const sy=y=>m.t+(1-(y-y0)/(y1-y0))*(H-m.t-m.b);
+  const ix=px=>o.t0+(px-m.l)/(W-m.l-m.r)*(o.t1-o.t0);
+  const defs=el('defs',{},svg);
+  const cp=el('clipPath',{id:id+'k'},defs);el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b},cp);
+  // dominio
+  if(o.d0!=null){el('rect',{class:'band',x:sx(o.d0),y:m.t,width:sx(o.d1)-sx(o.d0),height:H-m.t-m.b},svg);
+    el('text',{class:'bandt',x:sx(o.d0)+6,y:m.t+13},svg).textContent='Dominio'}
+  // grid y ejes
+  for(const v of niceTicks(y0,y1,4)){el('line',{class:'grid',x1:m.l,x2:W-m.r,y1:sy(v),y2:sy(v)},svg);
+    el('text',{x:m.l-8,y:sy(v)+4,'text-anchor':'end'},svg).textContent=Math.abs(v)>=1000?v.toFixed(0):+v.toFixed(2)}
+  for(const v of niceTicks(o.t0,o.t1,6)){el('line',{class:'axis',x1:sx(v),x2:sx(v),y1:H-m.b,y2:H-m.b+5},svg);
+    el('text',{x:sx(v),y:H-m.b+18,'text-anchor':'middle'},svg).textContent=+v.toFixed(2)}
+  el('line',{class:'axis',x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b},svg);
+  el('line',{class:'axis',x1:m.l,x2:m.l,y1:m.t,y2:H-m.b},svg);
+  el('text',{class:'ttl',x:W-m.r,y:H-6,'text-anchor':'end'},svg).textContent=o.xl;
+  const g=el('g',{'clip-path':`url(#${id}k)`},svg);
+  // áreas +/− para la derivada
+  if(o.deriv){
+    const z=sy(0);
+    const area='M'+sx(o.t0)+','+z+pts.filter(p=>isFinite(p[1])).map(p=>'L'+sx(p[0]).toFixed(1)+','+sy(Math.max(y0-1e6,Math.min(y1+1e6,p[1]))).toFixed(1)).join('')+'L'+sx(o.t1)+','+z+'Z';
+    const ca=el('clipPath',{id:id+'p'},defs);el('rect',{x:0,y:0,width:W,height:z},ca);
+    const cb=el('clipPath',{id:id+'n'},defs);el('rect',{x:0,y:z,width:W,height:H},cb);
+    el('path',{class:'pos',d:area,'clip-path':`url(#${id}p)`},g);
+    el('path',{class:'neg',d:area,'clip-path':`url(#${id}n)`},g);
+    el('line',{class:'zero',x1:m.l,x2:W-m.r,y1:z,y2:z},svg);
+    el('text',{class:'post',x:m.l+8,y:Math.max(m.t+30,z-10)},svg).textContent=o.posT||'V′ > 0: el volumen crece';
+    el('text',{class:'negt',x:W-m.r-8,y:Math.min(H-m.b-8,z+20),'text-anchor':'end'},svg).textContent=o.negT||'V′ < 0: el volumen baja';
+  }
+  // curva: dentro del dominio sólida, fuera punteada
+  const seg=(inside)=>{let d='',pen=false;for(const [t,y] of pts){const ok=isFinite(y)&&(o.d0==null||((t>=o.d0-1e-9&&t<=o.d1+1e-9)===inside));if(ok){d+=(pen?'L':'M')+sx(t).toFixed(1)+','+sy(y).toFixed(1);pen=true}else pen=false}return d};
+  el('path',{class:'out',d:seg(false)},g);
+  el('path',{class:'ln'+(o.deriv?' d':''),d:seg(true)},g);
+  // máximo
+  if(o.max!=null){const mx=sx(o.max),my=sy(o.f(o.max));
+    el('line',{class:'mx',x1:mx,x2:mx,y1:m.t,y2:H-m.b},svg);
+    el('circle',{class:'mxd',cx:mx,cy:my,r:6},svg);
+    const lab=el('text',{class:'mxt',x:mx+8,y:o.deriv?my-10:my+26},svg);lab.textContent=o.maxT||'Máximo';
+    if(mx>W-150){lab.setAttribute('x',mx-8);lab.setAttribute('text-anchor','end')}}
+  // marcas extra (comparación)
+  const dyn=el('g',{},svg);
+  const tan=el('line',{class:'tan'},dyn);
+  const cur=el('circle',{class:'cur',r:7},dyn);
+  const extra=[];
+  // hover
+  const cross=el('line',{class:'cross',y1:m.t,y2:H-m.b,visibility:'hidden'},svg);
+  const hd=el('circle',{r:4.5,fill:'var(--ink)',visibility:'hidden'},svg);
+  const tip=el('g',{class:'tip',visibility:'hidden'},svg);
+  const tr=el('rect',{height:40,rx:8},tip),t1=el('text',{},tip),t2=el('text',{},tip);
+  const hit=el('rect',{class:'hit',x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b},svg);
+  if(o.interactive!==false){
+    const move=e=>{const r=svg.getBoundingClientRect();const px=(e.clientX-r.left)/r.width*W;const t=Math.max(o.t0,Math.min(o.t1,ix(px)));const y=o.f(t);
+      if(!isFinite(y))return;
+      cross.setAttribute('x1',sx(t));cross.setAttribute('x2',sx(t));cross.setAttribute('visibility','visible');
+      const cy=Math.max(m.t,Math.min(H-m.b,sy(y)));
+      hd.setAttribute('cx',sx(t));hd.setAttribute('cy',cy);hd.setAttribute('visibility','visible');
+      t1.textContent=`${o.tn} = ${t.toFixed(2)} ${o.tu}`;t2.textContent=`${o.yn} = ${y.toFixed(2)}`;
+      const w=Math.max(t1.getComputedTextLength?t1.getComputedTextLength():120,t2.getComputedTextLength?t2.getComputedTextLength():120)+20;
+      let tx=sx(t)+12;if(tx+w>W-4)tx=sx(t)-12-w;let ty=Math.max(m.t,Math.min(H-m.b-40,cy-48));
+      tr.setAttribute('x',tx);tr.setAttribute('y',ty);tr.setAttribute('width',w);
+      t1.setAttribute('x',tx+10);t1.setAttribute('y',ty+16);t2.setAttribute('x',tx+10);t2.setAttribute('y',ty+31);
+      tip.setAttribute('visibility','visible')};
+    hit.addEventListener('pointermove',move);
+    hit.addEventListener('pointerleave',()=>{[cross,hd,tip].forEach(n=>n.setAttribute('visibility','hidden'))});
+    if(o.onPick)hit.addEventListener('click',e=>{const r=svg.getBoundingClientRect();const t=ix((e.clientX-r.left)/r.width*W);if(t>=o.d0&&t<=o.d1)o.onPick(t)});
+  } else hit.remove();
+  return {
+    set(t){ if(t==null){cur.setAttribute('visibility','hidden');tan.setAttribute('visibility','hidden');return}
+      const y=o.f(t);cur.setAttribute('visibility','visible');cur.setAttribute('cx',sx(t));cur.setAttribute('cy',Math.max(m.t,Math.min(H-m.b,sy(y))));
+      if(o.df){const s=o.df(t),span=(o.t1-o.t0)*0.13;
+        tan.setAttribute('visibility','visible');
+        tan.setAttribute('x1',sx(t-span));tan.setAttribute('y1',sy(y-s*span));tan.setAttribute('x2',sx(t+span));tan.setAttribute('y2',sy(y+s*span))}
+      else tan.setAttribute('visibility','hidden')},
+    marks(list){extra.forEach(n=>n.remove());extra.length=0;cur.setAttribute('visibility','hidden');tan.setAttribute('visibility','hidden');
+      for(const mk of list){const y=o.f(mk.t);const c=el('circle',{class:mk.cls,r:8,cx:sx(mk.t),cy:sy(y)},dyn);
+        const tx=el('text',{x:sx(mk.t),y:sy(y)+(mk.below?24:-14),'text-anchor':'middle','font-weight':'700','font-size':13,style:`fill:${mk.color};font-family:var(--f-body)`},dyn);tx.textContent=mk.label;extra.push(c,tx)}}
+  };
+}
+
+/* =========================================================
+   DIBUJO 3D (perspectiva falsa) EN CANVAS
+   ========================================================= */
+const KX=0.5, KY=0.42, PZ=0.015;
+const BOUNDS={x0:-8.6,x1:13.6,y0:-2.0,y1:11.4};
+function View(canvas,opt={}){
+  const ctx=canvas.getContext('2d'); let cw=0,ch=0,S=1,ox=0,oy=0;
+  function resize(){const r=canvas.getBoundingClientRect();if(!r.width)return false;const dpr=Math.min(2,devicePixelRatio||1);
+    if(Math.round(r.width*dpr)!==canvas.width||Math.round(r.height*dpr)!==canvas.height){canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr)}
+    cw=r.width;ch=r.height;ctx.setTransform(dpr,0,0,dpr,0,0);
+    const bw=BOUNDS.x1-BOUNDS.x0,bh=BOUNDS.y1-BOUNDS.y0;S=Math.min(cw/bw,ch/bh);
+    ox=(cw-S*bw)/2-S*BOUNDS.x0;oy=ch-(ch-S*bh)/2+S*BOUNDS.y0;return true}
+  const pr=(u,v,z)=>{const p=1-PZ*z;return[ox+S*(u*p+z*KX),oy-S*(v*p+z*KY)]};
+  const path=(pts)=>{ctx.beginPath();pts.forEach((q,i)=>{const [X,Y]=pr(...q);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.closePath()};
+  const fill=(pts,f)=>{path(pts);ctx.fillStyle=f;ctx.fill()};
+  const line=(a,b,c,w,dash)=>{ctx.beginPath();ctx.moveTo(...pr(...a));ctx.lineTo(...pr(...b));ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([])};
+  const lg=(a,b,stops)=>{const [x1,y1]=pr(...a),[x2,y2]=pr(...b);const g=ctx.createLinearGradient(x1,y1,x2,y2);stops.forEach(([o,c])=>g.addColorStop(o,c));return g};
+  function shape(x){const h=hOf(x),a=3,t=3+x;return{h,a,t,
+    front:[[-a,0,0],[a,0,0],[t,h,0],[-t,h,0]],back:[[-a,0,L],[a,0,L],[t,h,L],[-t,h,L]]}}
+  function pill(txt,X,Y,col='#E7EAF6',bg='rgba(7,11,24,.88)'){
+    ctx.font='600 12.5px Inter, system-ui, sans-serif';const w=ctx.measureText(txt).width+14;
+    ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect?ctx.roundRect(X-w/2,Y-11,w,22,7):ctx.rect(X-w/2,Y-11,w,22);ctx.fill();
+    ctx.fillStyle=col;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,X,Y+.5)}
+  function arrow(x1,y1,x2,y2,c){ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    const ang=Math.atan2(y2-y1,x2-x1);for(const [px,py,an] of [[x2,y2,ang],[x1,y1,ang+Math.PI]]){ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-7*Math.cos(an-.4),py-7*Math.sin(an-.4));ctx.lineTo(px-7*Math.cos(an+.4),py-7*Math.sin(an+.4));ctx.closePath();ctx.fill()}}
+
+  function draw(st,time){
+    if(!resize())return;
+    ctx.clearRect(0,0,cw,ch);
+    const x=st.x, s=shape(x), {h,a,t}=s;
+    const edge=opt.edge||'#9AA8D6';
+    const fx=st.fx||0; // intensidad del rojo
+    const red=`rgba(220,38,38,${fx})`;
+    // sombra
+    ctx.save();ctx.filter='blur(10px)';fill([[-t-0.6,-0.25,-0.5],[t+0.6,-0.25,-0.5],[t+0.6,-0.25,L+0.5],[-t-0.6,-0.25,L+0.5]],'rgba(0,0,0,.55)');ctx.restore();
+    // pared del fondo
+    fill(s.back,lg([0,0,L],[0,h,L],[[0,'#1E2850'],[1,'#34416E']]));
+    // piso
+    fill([[-a,0,0],[a,0,0],[a,0,L],[-a,0,L]],lg([0,0,0],[0,0,L],[[0,'#1A2347'],[1,'#26315C']]));
+    // paredes (cara interior)
+    fill([[-a,0,0],[-t,h,0],[-t,h,L],[-a,0,L]],lg([-a,0,0],[-t,h,0],[[0,'#2A3562'],[1,'#4A5788']]));
+    fill([[a,0,0],[t,h,0],[t,h,L],[a,0,L]],lg([a,0,0],[t,h,0],[[0,'#222C55'],[1,'#3D4A7A']]));
+    // agua
+    const lv=h*0.84, tw=a+x*(lv/h);
+    const wave=(u)=>RM?0:Math.sin(u*1.3+time*2.2)*0.05+Math.sin(u*2.7-time*1.6)*0.03;
+    // tinte del agua en el interior
+    fill([[-a,0,L],[a,0,L],[tw,lv,L],[-tw,lv,L]],'rgba(14,165,233,.30)');
+    fill([[-a,0,0],[a,0,0],[a,0,L],[-a,0,L]],'rgba(14,165,233,.22)');
+    fill([[-a,0,0],[-tw,lv,0],[-tw,lv,L],[-a,0,L]],'rgba(14,165,233,.26)');
+    fill([[a,0,0],[tw,lv,0],[tw,lv,L],[a,0,L]],'rgba(14,165,233,.30)');
+    // superficie
+    fill([[-tw,lv,0],[tw,lv,0],[tw,lv,L],[-tw,lv,L]],lg([0,lv,0],[0,lv,L],[[0,'rgba(56,189,248,.55)'],[1,'rgba(186,230,253,.55)']]));
+    // brillos (cáusticas) que se mueven
+    ctx.save();path([[-tw,lv,0],[tw,lv,0],[tw,lv,L],[-tw,lv,L]]);ctx.clip();
+    ctx.lineWidth=1.6;
+    for(let k=0;k<9;k++){const z0=((k*L/9)+(RM?0:time*1.1))%L;ctx.beginPath();
+      for(let i=0;i<=24;i++){const u=-tw+2*tw*i/24;const z=z0+Math.sin(u*1.1+k+time*1.5)*0.35;const [X,Y]=pr(u,lv,z);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}
+      ctx.strokeStyle=`rgba(255,255,255,${0.18+0.22*Math.sin(k*1.7+time)**2})`;ctx.stroke()}
+    ctx.restore();
+    // cara frontal del agua (con ola)
+    ctx.beginPath();ctx.moveTo(...pr(-a,0,0));ctx.lineTo(...pr(a,0,0));ctx.lineTo(...pr(tw,lv+wave(tw),0));
+    for(let i=24;i>=0;i--){const u=-tw+2*tw*i/24;ctx.lineTo(...pr(u,lv+wave(u),0))}ctx.closePath();
+    const [gx1,gy1]=pr(0,lv,0),[gx2,gy2]=pr(0,0,0);const gw=ctx.createLinearGradient(gx1,gy1,gx2,gy2);
+    gw.addColorStop(0,'rgba(56,189,248,.72)');gw.addColorStop(1,'rgba(3,105,161,.88)');ctx.fillStyle=gw;ctx.fill();
+    // línea de la superficie frontal
+    ctx.beginPath();for(let i=0;i<=24;i++){const u=-tw+2*tw*i/24;const [X,Y]=pr(u,lv+wave(u),0);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}
+    ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;ctx.stroke();
+    // extremo frontal (vidrio)
+    fill(s.front,'rgba(255,255,255,.10)');
+    // contornos
+    const ec=fx>0.01?red:edge;
+    ctx.lineJoin='round';
+    path(s.back);ctx.strokeStyle=edge;ctx.lineWidth=1.3;ctx.stroke();
+    line([-a,0,0],[-a,0,L],edge,1.3);line([a,0,0],[a,0,L],edge,1.3);
+    // paredes que se mueven: rojo al arrastrar
+    for(const sg of [-1,1]){
+      line([sg*a,0,L],[sg*t,h,L],fx>0.01?red:edge,fx>0.01?2.4:1.3);
+      line([sg*t,h,0],[sg*t,h,L],fx>0.01?red:edge,fx>0.01?2.6:1.8);
+      line([sg*a,0,0],[sg*t,h,0],fx>0.01?red:edge,fx>0.01?3:2.2);
+    }
+    line([-a,0,0],[a,0,0],edge,2.2);
+    if(fx<0.01){for(const sg of [-1,1]){line([sg*t,h,0],[sg*t,h,L],'rgba(255,255,255,.9)',1);}}
+    ctx.globalAlpha=.6;line([-t,h,0],[t,h,0],'#fff',1.5);ctx.globalAlpha=1;
+    line([-t,h,0],[t,h,0],ec,1);
+    // ---- diferencia al arrastrar ----
+    if(st.ghost!=null&&fx>0.01){
+      const g=shape(st.ghost);
+      // diferencia simétrica en la cara frontal y trasera
+      for(const k of ['front','back']){ctx.beginPath();for(const poly of [s[k],g[k]]){poly.forEach((q,i)=>{const [X,Y]=pr(...q);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.closePath()}
+        ctx.fillStyle=`rgba(220,38,38,${0.38*fx})`;ctx.fill('evenodd')}
+      // banda superior que cambia a lo largo
+      for(const sg of [-1,1]){fill([[sg*g.t,g.h,0],[sg*t,h,0],[sg*t,h,L],[sg*g.t,g.h,L]],`rgba(220,38,38,${0.22*fx})`)}
+      // posición anterior punteada
+      ctx.globalAlpha=fx;
+      path(g.front);ctx.setLineDash([6,5]);ctx.strokeStyle='#A3AED6';ctx.lineWidth=1.6;ctx.stroke();
+      path(g.back);ctx.stroke();ctx.setLineDash([]);
+      for(const sg of [-1,1])line([sg*g.t,g.h,0],[sg*g.t,g.h,L],'#A3AED6',1.4,[6,5]);
+      ctx.globalAlpha=1;
+    }
+    // ---- cotas ----
+    if(opt.labels!==false){
+      const lc=opt.labelColor||'#C9D0EC';
+      const [bx1,by]=pr(-a,0,0),[bx2]=pr(a,0,0),[tx2]=pr(t,0,0),[tx1]=pr(-t,0,0);
+      const yb=by+S*0.75;
+      arrow(bx1,yb,bx2,yb,lc);pill('base 6 cm',(bx1+bx2)/2,yb+14,lc);
+      arrow(bx2+3,yb,tx2,yb,'#A5ABFF');pill('x = '+fmt(x),(bx2+tx2)/2+4,yb+14,'#A5ABFF');
+      const [,yt]=pr(0,h,0),ya=yt-S*0.75;
+      arrow(tx1,ya,tx2,ya,lc);pill('W = '+fmt(6+2*x)+' cm',(tx1+tx2)/2,ya-13,lc);
+      const xh=tx1-S*0.8;arrow(xh,by,xh,yt,lc);pill('h = '+fmt(h),xh-30,(by+yt)/2,lc);
+      // ángulo θ entre la vertical y la pared derecha
+      const [cx,cy]=pr(a,0,0),R=S*1.6,ang=Math.atan2(h,x);
+      ctx.beginPath();ctx.setLineDash([3,3]);ctx.moveTo(cx,cy);ctx.lineTo(cx,cy-S*2.2);ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1.2;ctx.stroke();ctx.setLineDash([]);
+      ctx.beginPath();ctx.arc(cx,cy,R,-Math.PI/2,-ang,false);ctx.strokeStyle='#FDBA74';ctx.lineWidth=2.4;ctx.stroke();
+      const mid=(-Math.PI/2-ang)/2;pill('θ = '+fmt(thOf(x),1)+'°',cx+(R+24)*Math.cos(mid)+14,cy+(R+18)*Math.sin(mid),'#FDBA74');
+    }
+    if(opt.tag){pill(opt.tag,30,24,'#fff',opt.tagColor)}
+  }
+  return {draw};
+}
+
+/* =========================================================
+   PRESENTACIÓN
+   ========================================================= */
+const slides=$$('.slide'); let cur=0, busy=false;
+slides.forEach(s=>[...s.querySelectorAll('.a')].forEach((n,i)=>n.style.setProperty('--i',i)));
+const dots=$('#dots');
+slides.forEach((s,i)=>{const d=document.createElement('button');d.className='dot';d.setAttribute('aria-label','Ir a la diapositiva '+(i+1)+': '+s.getAttribute('aria-label'));d.onclick=()=>go(i);dots.appendChild(d)});
+function ui(){
+  $$('.dot').forEach((d,i)=>d.classList.toggle('on',i===cur));
+  $('#counter').textContent=(cur+1)+' / '+slides.length;
+  $('#prog').style.width=((cur+1)/slides.length*100)+'%';
+  $('#prev').disabled=cur===0;
+  $('#nextLbl').textContent=cur===slides.length-1?'Ir a la simulación':'Siguiente';
+}
+function go(n){
+  if(n===cur||n<0||n>=slides.length||busy)return;
+  const dir=n>cur?1:-1, old=slides[cur], nw=slides[n];
+  busy=true;setTimeout(()=>busy=false,RM?0:380);
+  old.classList.remove('active');old.classList.add(dir>0?'out-left':'out-right');
+  setTimeout(()=>old.classList.remove('out-left','out-right'),650);
+  nw.classList.remove('out-left','out-right','active');nw.classList.add(dir>0?'from-right':'from-left');
+  void nw.offsetWidth;nw.classList.remove('from-right','from-left');nw.classList.add('active');nw.scrollTop=0;
+  cur=n;ui();
+}
+slides[0].classList.add('active');ui();
+$('#next').onclick=e=>{pulse(e.currentTarget);cur===slides.length-1?openLab():go(cur+1)};
+$('#prev').onclick=e=>{pulse(e.currentTarget);go(cur-1)};
+document.addEventListener('keydown',e=>{
+  if(document.body.classList.contains('lab')||$('#lb').classList.contains('on')||$('#dlg').open)return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();cur===slides.length-1?openLab():go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+});
+// gráfica de la diapositiva 9
+const sc=Plot($('#slideChart'),{f:V,t0:0,t1:5,d0:0,d1:4,max:3,maxT:'Máx. 701.48 cm³ en x = 3',xl:'x (cm)',tn:'x',tu:'cm',yn:'V',interactive:true,h:300});
+sc.marks([{t:0.0001,label:'540',cls:'curB',color:'#FDBA74',below:false},{t:4,label:'670.82',cls:'curB',color:'#FDBA74',below:true}]);
+// recta numérica (diapositiva 5)
+(()=>{const g=$('#nlg');const sx=v=>130+(v+0.3)*60;const rows=[['x > 0',0,6.6,'#7F89AB',true],['x < 6',-0.3,6,'#7F89AB',false],['x ≤ √20',-0.3,Math.sqrt(20),'#38BDF8',false],['x ≤ 4',-0.3,4,'#8B93FF',false]];
+  el('line',{x1:sx(-0.3),x2:sx(6.6),y1:150,y2:150,stroke:'#3B4675','stroke-width':1.5},g);
+  for(let v=0;v<=6;v++){el('line',{x1:sx(v),x2:sx(v),y1:146,y2:154,stroke:'#3B4675'},g);el('text',{x:sx(v),y:168,'text-anchor':'middle'},g).textContent=v}
+  rows.forEach(([lb,a,b,c],i)=>{const y=14+i*22;el('rect',{x:sx(Math.max(a,-.3)),y:y,width:sx(b)-sx(Math.max(a,-.3)),height:10,rx:5,fill:c,opacity:.35},g);el('text',{class:'lab',x:4,y:y+9},g).textContent=lb});
+  el('rect',{x:sx(0),y:108,width:sx(4)-sx(0),height:16,rx:8,fill:'#22C55E'},g);
+  el('circle',{cx:sx(0),cy:116,r:7,fill:'#070B18',stroke:'#22C55E','stroke-width':3},g);
+  el('circle',{cx:sx(4),cy:116,r:7,fill:'#22C55E',stroke:'#070B18','stroke-width':2},g);
+  el('text',{class:'lab',x:4,y:121},g).textContent='Dominio';el('text',{class:'lab',x:sx(4)+14,y:121},g).textContent='0 < x ≤ 4';
+})();
+// plantillas a escala (diapositiva 15)
+(()=>{const svg=$('#plantillas');const k=14;
+  [[30,20,'30° · posición 1'],[20,300,'20° · posición 2']].forEach(([deg,ox,lb])=>{const x=6*Math.sin(deg*D2R),h=6*Math.cos(deg*D2R);
+    const base=150,cx=ox+110;const p=[[cx-3*k,base],[cx+3*k,base],[cx+(3+x)*k,base-h*k],[cx-(3+x)*k,base-h*k]];
+    el('polygon',{points:p.map(q=>q.join(',')).join(' '),fill:'rgba(56,189,248,.14)',stroke:'#38BDF8','stroke-width':2},svg);
+    const t=el('text',{x:cx,y:base+22,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#E7EAF6','font-family':'Inter'},svg);t.textContent=lb;
+    const t2=el('text',{x:cx,y:base-h*k-8,'text-anchor':'middle','font-size':12,fill:'#AAB3D0','font-family':'JetBrains Mono'},svg);t2.textContent=`sup. ${(6+2*x).toFixed(2)} · inf. 6 · h ${h.toFixed(2)} cm`;
+  });
+  const tt=el('text',{x:280,y:186,'text-anchor':'middle','font-size':11.5,fill:'#7F89AB','font-family':'Inter'},svg);tt.textContent='Extremos trapezoidales a escala (1 cm = 14 px)';
+})();
+
+/* lightbox */
+const lb=$('#lb');
+$$('.shot').forEach(f=>{f.tabIndex=0;f.setAttribute('role','button');f.setAttribute('aria-label','Ampliar imagen: '+(f.querySelector('img').alt));
+  const open=()=>{lb.querySelector('img').src=f.dataset.src;lb.querySelector('img').alt=f.querySelector('img').alt;lb.classList.add('on');lb.querySelector('.x').focus()};
+  f.onclick=open;f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}});
+lb.onclick=()=>lb.classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
+
+/* =========================================================
+   LABORATORIO
+   ========================================================= */
+let labReady=false;
+function openLab(){document.body.classList.add('lab');window.scrollTo(0,0);requestAnimationFrame(()=>{document.body.classList.add('lab-in');if(!labReady)initLab();else refreshAll()})}
+function closeLab(){document.body.classList.remove('lab-in','lab');}
+$('#toLab').onclick=openLab;$('#toLab2').onclick=openLab;$('#back').onclick=closeLab;
+
+const S={x:XOPT, ghost:null, fx:0, dragging:false};
+let mainView, charts={}, ranges={};
+function initLab(){
+  labReady=true;
+  mainView=View($('#cv'));
+  // sliders
+  const map={t:'#rT',x:'#rX',h:'#rH',w:'#rW'};
+  for(const k in map){const r=$(map[k]),v=VARS[k];ranges[k]=r;r.min=v.min;r.max=v.max;r.step=v.step;
+    $('#m'+k.toUpperCase()+'0').textContent=v.min.toFixed(v.d)+' '+v.unit;$('#m'+k.toUpperCase()+'1').textContent=v.max.toFixed(v.d)+' '+v.unit;
+    r.setAttribute('aria-label',v.name);
+    r.addEventListener('pointerdown',()=>beginDrag(r));
+    r.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')||e.key==='Home'||e.key==='End'||e.key.startsWith('Page'))beginDrag(r)});
+    r.addEventListener('keyup',()=>endDrag());
+    r.addEventListener('input',()=>{if(!S.dragging)beginDrag(r);setX(v.toX(+r.value),k)});
+    r.addEventListener('change',()=>endDrag());
+    // escribir el valor a mano
+    const K=k.toUpperCase(),o=$('#o'+K),box=$('#b'+K),er=$('#e'+K);
+    $('#u'+K).textContent=v.unit;
+    const clearErr=()=>{box.classList.remove('err');er.textContent=''};
+    const commit=()=>{
+      const raw=o.value.trim().replace(',','.').replace(/[^0-9.+-]/g,'');
+      const val=parseFloat(raw);
+      if(!isFinite(val)){box.classList.add('err');er.textContent='Escribe un número.';return}
+      if(val<v.min-1e-9||val>v.max+1e-9){box.classList.add('err');er.textContent=`Fuera del dominio: escribe un valor entre ${v.min.toFixed(v.d)} y ${v.max.toFixed(v.d)} ${v.unit}.`;return}
+      clearErr();
+      const nx=v.toX(val);if(Math.abs(nx-S.x)<1e-9){refreshAll();return}
+      // se muestra el cambio en rojo igual que con el slider y luego vuelve al color normal
+      if(S.dragging)endDrag();beginDrag(r);
+      animateTo(nx,()=>setTimeout(endDrag,650));
+    };
+    o.addEventListener('focus',()=>o.select());
+    o.addEventListener('input',clearErr);
+    o.addEventListener('keydown',e=>{
+      if(e.key==='Enter'){e.preventDefault();commit();if(!box.classList.contains('err')){o.dataset.skip='1';o.blur()}}
+      else if(e.key==='Escape'){clearErr();o.blur();refreshAll()}
+      else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const cur=parseFloat(o.value.replace(',','.'))||v.fromX(S.x);const st=(e.shiftKey?10:1)*(v.step>=0.01?0.1:0.01);o.value=Math.max(v.min,Math.min(v.max,cur+(e.key==='ArrowUp'?st:-st))).toFixed(v.d);commit();o.select()}
+    });
+    o.addEventListener('blur',()=>{if(o.dataset.skip){delete o.dataset.skip;refreshAll();return}if(box.classList.contains('err'))return;const shown=v.fromX(S.x).toFixed(v.d);if(o.value!==shown)commit();if(!box.classList.contains('err'))refreshAll()});
+  }
+  window.addEventListener('pointerup',()=>endDrag());
+  window.addEventListener('pointercancel',()=>endDrag());
+  $('#reset').onclick=e=>{pulse(e.currentTarget);animateTo(XOPT)};
+  // gráficas
+  const pick=k=>t=>animateTo(VARS[k].toX(t));
+  charts.c1=Plot($('#c1'),{f:V,df:dVx,t0:0,t1:5,d0:XMIN,d1:XMAX,max:3,maxT:'Máx. x = 3',xl:'proyección x (cm)',tn:'x',tu:'cm',yn:'V (cm³)',onPick:pick('x')});
+  charts.d1=Plot($('#d1'),{f:dVx,t0:0,t1:5,d0:XMIN,d1:XMAX,deriv:true,max:3,maxT:"V' = 0 → no cambia",xl:'proyección x (cm)',tn:'x',tu:'cm',yn:"V'",h:220,onPick:pick('x')});
+  const T1=thOf(5);
+  charts.c2=Plot($('#c2'),{f:Vt,df:dVt,t0:0,t1:T1,d0:VARS.t.min,d1:VARS.t.max,max:30,maxT:'Máx. θ = 30°',xl:'inclinación θ (°)',tn:'θ',tu:'°',yn:'V (cm³)',onPick:pick('t')});
+  charts.d2=Plot($('#d2'),{f:dVt,t0:0,t1:T1,d0:VARS.t.min,d1:VARS.t.max,deriv:true,max:30,maxT:"V' = 0 → no cambia",xl:'inclinación θ (°)',tn:'θ',tu:'°',yn:"V'",h:220,onPick:pick('t')});
+  const H0=hOf(5),H1=5.985;
+  charts.c3=Plot($('#c3'),{f:Vh,df:dVh,t0:H0,t1:H1,d0:VARS.h.min,d1:VARS.h.max,max:Math.sqrt(27),maxT:'Máx. h = 5.196',xl:'altura h (cm)',tn:'h',tu:'cm',yn:'V (cm³)',onPick:pick('h')});
+  charts.d3=Plot($('#d3'),{f:dVh,t0:H0,t1:H1,yr:[-260,170],d0:VARS.h.min,d1:VARS.h.max,deriv:true,max:Math.sqrt(27),maxT:"V' = 0 → no cambia",xl:'altura h (cm)',tn:'h',tu:'cm',yn:"V'",h:220,onPick:pick('h')});
+  refreshAll();
+  requestAnimationFrame(loop);
+}
+function beginDrag(r){if(S.dragging)return;S.dragging=true;S.ghost=S.x;S.fx=1;S.active=r;r.classList.add('dragging');$('#delta').classList.add('on')}
+function endDrag(){if(!S.dragging)return;S.dragging=false;if(S.active)S.active.classList.remove('dragging');$('#delta').classList.remove('on');
+  // al soltar: el rojo se desvanece y queda el color normal
+  const t0=performance.now(),f0=S.fx;const fade=now=>{const k=Math.min(1,(now-t0)/450);S.fx=f0*(1-k);if(k<1&&!S.dragging)requestAnimationFrame(fade);else if(!S.dragging){S.fx=0;S.ghost=null}};requestAnimationFrame(fade)}
+function setX(x,from){S.x=Math.max(XMIN,Math.min(XMAX,x));refreshAll(from)}
+let anim=null;
+function animateTo(x,done){cancelAnimationFrame(anim);const x0=S.x,t0=performance.now(),dur=RM?1:700;
+  const st=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);setX(x0+(x-x0)*e);if(k<1)anim=requestAnimationFrame(st);else if(done)done()};anim=requestAnimationFrame(st)}
+function refreshAll(from){
+  const x=S.x,h=hOf(x),v=V(x);
+  for(const k in ranges){const r=ranges[k],vv=VARS[k];const val=vv.fromX(x);if(k!==from)r.value=val;
+    r.style.setProperty('--p',((val-vv.min)/(vv.max-vv.min)*100)+'%');
+    const o=$('#o'+k.toUpperCase());if(document.activeElement!==o)o.value=val.toFixed(vv.d)}
+  $('#sV').textContent=fmt(v);$('#sA').textContent=fmt(Aof(x));$('#sW').textContent=fmt(6+2*x);$('#sH').textContent=fmt(h,3);
+  $('#sD').textContent=sgn(dVx(x));$('#sPct').textContent=(v/VMAX*100).toFixed(1);$('#sBar').style.width=(v/VMAX*100)+'%';
+  $('#maxb').classList.toggle('on',Math.abs(x-XOPT)<0.015);
+  if(S.ghost!=null&&S.dragging){const dv=v-V(S.ghost);$('#delta').textContent=`ΔV = ${sgn(dv)} cm³ ${dv>=0?'agregado':'reducido'}`}
+  const W=6+2*x;
+  $('#checks').innerHTML=[
+    [`Ancho total ${fmt(W)} ≤ 14 cm`,W<=14+1e-9],[`Altura ${fmt(h,3)} ≥ 4 cm`,h>=4],[`Proyección ${fmt(x)} > 0 (hacia afuera)`,x>0]
+  ].map(([t,ok])=>`<div class="${ok?'':'bad'}"><span>${t}</span><b>${ok?'✓':'✗'}</b></div>`).join('');
+  if(charts.c1){
+    charts.c1.set(x);charts.d1.set(x);charts.c2.set(thOf(x));charts.d2.set(thOf(x));charts.c3.set(h);charts.d3.set(h);
+    readout('#r1',dVx(x),'cm³ por cada cm que crece x','abrir más (x mayor)');
+    readout('#r2',dVt(thOf(x)),'cm³ por cada grado','inclinar más');
+    readout('#r3',dVh(h),'cm³ por cada cm de altura','subir la altura');
+  }
+}
+function readout(sel,d,unit,act){const r=$(sel);const z=Math.abs(d)<0.05;
+  r.className='readout '+(z?'zero':d>0?'up':'down');
+  r.innerHTML=z?`V' ≈ <b>0</b>: estás en el máximo. Un cambio pequeño ya no aumenta el volumen.`
+   :d>0?`V' = <b>${sgn(d)}</b> ${unit}. Positiva: si sigues (${act}) el volumen <b>todavía crece</b>.`
+   :`V' = <b>${sgn(d)}</b> ${unit}. Negativa: ya pasaste el máximo, si sigues (${act}) el volumen <b>baja</b>.`}
+
+let tPrev=0;
+function loop(now){
+  const t=now/1000;
+  if(document.body.classList.contains('lab')){
+    mainView.draw(S,t);
+    if($('#cmp').classList.contains('on')&&CMP.views){CMP.views[0].draw({x:CMP.xa},t);CMP.views[1].draw({x:CMP.xb},t+1.3)}
+  }
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   COMPARADOR
+   ========================================================= */
+const CMP={k:'t',va:30,vb:20,xa:3,xb:xOfT(20),views:null,chart:null};
+const dlg=$('#dlg');
+const qA=$('#qA'),qB=$('#qB'),nA=$('#nA'),nB=$('#nB');
+function setupDlg(){
+  const v=VARS[CMP.k];
+  $$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===CMP.k));
+  for(const [q,n,val,u] of [[qA,nA,CMP.va,'#uA'],[qB,nB,CMP.vb,'#uB']]){q.min=v.min;q.max=v.max;q.step=v.step;q.value=val;n.value=(+val).toFixed(v.d);$(u).textContent=v.unit+`  (${v.min.toFixed(v.d)} – ${v.max.toFixed(v.d)})`;}
+  $('#eA').textContent=$('#eB').textContent='';nA.classList.remove('err');nB.classList.remove('err');
+  syncDlg();
+}
+function derivedTxt(x){return `θ ${fmt(thOf(x),2)}° · x ${fmt(x)} · h ${fmt(hOf(x),3)} · W ${fmt(6+2*x)}<br>V = <b>${fmt(V(x))} cm³</b>`}
+function syncDlg(){const v=VARS[CMP.k];
+  for(const [q,d,key] of [[qA,'#dA','va'],[qB,'#dB','vb']]){CMP[key]=+q.value;q.style.setProperty('--p',((q.value-v.min)/(v.max-v.min)*100)+'%');$(d).innerHTML=derivedTxt(v.toX(+q.value))}}
+$$('.seg button').forEach(b=>b.onclick=()=>{const k=b.dataset.v;if(k===CMP.k)return;const v=VARS[k];
+  // conservar las mismas posiciones al cambiar de medida
+  CMP.va=v.fromX(VARS[CMP.k].toX(CMP.va));CMP.vb=v.fromX(VARS[CMP.k].toX(CMP.vb));CMP.k=k;setupDlg()});
+for(const [q,n,e] of [[qA,nA,'#eA'],[qB,nB,'#eB']]){
+  q.addEventListener('input',()=>{n.value=(+q.value).toFixed(VARS[CMP.k].d);n.classList.remove('err');$(e).textContent='';syncDlg()});
+  n.addEventListener('input',()=>{const v=VARS[CMP.k],val=parseFloat(n.value.replace(',','.'));
+    if(!isFinite(val)||val<v.min-1e-9||val>v.max+1e-9){n.classList.add('err');$(e).textContent=`Escribe un valor entre ${v.min.toFixed(v.d)} y ${v.max.toFixed(v.d)} ${v.unit} (dominio).`;return}
+    n.classList.remove('err');$(e).textContent='';q.value=val;syncDlg()});
+}
+$('#openCmp').onclick=e=>{pulse(e.currentTarget);setupDlg();dlg.showModal()};
+$('#editCmp').onclick=()=>{setupDlg();dlg.showModal()};
+$('#dlgCancel').onclick=()=>dlg.close();
+$('#dlgGo').onclick=()=>{if(nA.classList.contains('err')||nB.classList.contains('err')){(nA.classList.contains('err')?nA:nB).focus();return}
+  dlg.close();runCompare()};
+function runCompare(){
+  const v=VARS[CMP.k];CMP.xa=v.toX(CMP.va);CMP.xb=v.toX(CMP.vb);
+  const sec=$('#cmp');sec.classList.remove('on');void sec.offsetWidth;sec.classList.add('on');
+  if(!CMP.views)CMP.views=[View($('#cvA'),{edge:'#A5ABFF'}),View($('#cvB'),{edge:'#FDBA74'})];
+  $('#cmpSub').textContent=`Cambiando la ${v.name.toLowerCase()} (${v.sym}). Longitud 15 cm, base 6 cm y paredes 6 cm se quedan fijas.`;
+  $('#cAT').textContent=`${v.sym} = ${CMP.va.toFixed(v.d)} ${v.unit}`;$('#cBT').textContent=`${v.sym} = ${CMP.vb.toFixed(v.d)} ${v.unit}`;
+  const rows=x=>[['Inclinación θ',fmt(thOf(x))+'°'],['Proyección x',fmt(x)+' cm'],['Altura h',fmt(hOf(x),3)+' cm'],['Ancho total W',fmt(6+2*x)+' cm'],['Área',fmt(Aof(x))+' cm²'],['Volumen',fmt(V(x))+' cm³']];
+  for(const [id,x] of [['#tA',CMP.xa],['#tB',CMP.xb]])$(id).innerHTML=rows(x).map(([a,b],i)=>`<tr${i===5?' class="best"':''}><td>${a}</td><td class="n">${b}</td></tr>`).join('');
+  const va=V(CMP.xa),vb=V(CMP.xb),d=va-vb;
+  const win=Math.abs(d)<0.005?null:d>0?'A':'B',lo=win==='A'?vb:va;
+  $('#vText').innerHTML=win?`<span class="ctag ${win}">${win}</span> retiene <em>${fmt(Math.abs(d))} cm³</em> más que <span class="ctag ${win==='A'?'B':'A'}">${win==='A'?'B':'A'}</span> (${(Math.abs(d)/lo*100).toFixed(2)} % más)`:'Las dos posibilidades retienen el mismo volumen.';
+  const mx=Math.max(va,vb,VMAX);
+  $('#vBars').innerHTML=[['A',va,'var(--primary)'],['B',vb,'var(--accent)'],['Máximo',VMAX,'var(--good)']].map(([n,val,c])=>`<div class="bar"><span>${n==='Máximo'?'Máximo (30°)':'Posibilidad '+n}</span><div class="track"><div class="fill" style="width:0;background:${c}" data-w="${val/mx*100}%"></div></div><span class="v">${fmt(val)}</span></div>`).join('');
+  requestAnimationFrame(()=>setTimeout(()=>$$('#vBars .fill').forEach(f=>f.style.width=f.dataset.w),60));
+  const near=x=>Math.abs(x-XOPT)<0.015;
+  $('#vNote').innerHTML=near(CMP.xa)||near(CMP.xb)?`${near(CMP.xa)?'A':'B'} está en la posición óptima (θ = 30°, x = 3 cm): ninguna otra inclinación retiene más.`
+    :`Ninguna está en el máximo: a A le faltan ${fmt(VMAX-va)} cm³ y a B ${fmt(VMAX-vb)} cm³ para llegar a ${fmt(VMAX)} cm³.`;
+  // gráfica con A y B
+  const cfg={t:{f:Vt,t0:0,t1:thOf(5),max:30,xl:'inclinación θ (°)'},x:{f:V,t0:0,t1:5,max:3,xl:'proyección x (cm)'},h:{f:Vh,t0:hOf(5),t1:5.985,max:Math.sqrt(27),xl:'altura h (cm)'},w:{f:w=>V(xOfW(w)),t0:6,t1:16,max:12,xl:'ancho total W (cm)'}}[CMP.k];
+  $('#cmpChartT').textContent=`Volumen vs. ${v.name.toLowerCase()}`;
+  CMP.chart=Plot($('#cc'),{...cfg,d0:v.min,d1:v.max,maxT:'Máximo',tn:v.sym,tu:v.unit,yn:'V (cm³)'});
+  const below=CMP.va<CMP.vb;
+  CMP.chart.marks([{t:CMP.va,label:'A',cls:'cur',color:'#A5ABFF',below:false},{t:CMP.vb,label:'B',cls:'curB',color:'#FB923C',below:true}]);
+  setTimeout(()=>sec.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}),80);
+}
+// enlaces directos: #sim abre la simulación, #5 abre la diapositiva 5
+const hs=location.hash.slice(1);
+if(hs==='sim')openLab();else if(/^\d+$/.test(hs)){const n=+hs-1;if(n>0&&n<slides.length){slides[0].classList.remove('active');cur=n;slides[n].classList.add('active');ui()}}
+})();
+</script>
+</body>
+</html>
