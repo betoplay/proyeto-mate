@@ -448,6 +448,30 @@ kbd{background:var(--card2);color:var(--ink)}
 #lab .lab-right .chartcard svg{flex:1.25 1 0;min-height:60px;height:auto;width:100%}
 #lab .lab-right .chartcard svg[id^=d]{flex-grow:1}
 #lab .readout{font-size:11px;padding:4px 8px;margin-top:4px}
+/* ---- controles más discretos, modelo más grande, gráficas más angostas ---- */
+.lab-grid{grid-template-columns:minmax(0,2.2fr) minmax(280px,0.72fr)}
+.controls{gap:5px;padding:8px 12px}
+#lab .stats{gap:6px}
+#lab .stat{padding:4px 8px;border-radius:10px}
+#lab .stat .k{font-size:9.5px}
+#lab .stat .v{font-size:13.5px}
+#lab .stat .v small{font-size:10px}
+#lab .stat.hero .v{font-size:16px}
+#lab .stat.hero .k[style]{display:none}
+#lab .meter{height:4px;margin-top:2px}
+.ctl-grid .ctl-h label[for]{font-size:12px}
+.ctl-grid .ctl-h label .sym{font-size:14px;width:14px}
+.ctl-grid input.val{font-size:12.5px;padding:2px 4px;width:50px}
+.ctl-grid .valbox svg{display:none}
+.ctl-grid input[type=range]{height:20px}
+.ctl-grid .minmax{font-size:9.5px}
+.ctl-foot{gap:5px}
+.ctl-foot .locked .lk{padding:2px 8px;font-size:11px;border-radius:8px;white-space:nowrap;gap:6px}
+#reset{min-height:26px;padding:2px 10px;font-size:12px;border-radius:9px}
+#reset svg{width:14px;height:14px}
+#lab .ctl-foot .checks{font-size:10.5px;gap:5px}
+#lab .ctl-foot .checks div{padding:2px 7px;border-radius:7px}
+#lab .lab-right .chartcard svg{max-width:100%}
 @media (min-width:1101px){
   #lab .lab-top{padding:6px 0}
   #lab .lab-title p{font-size:12px}
@@ -920,7 +944,7 @@ kbd{background:var(--card2);color:var(--ink)}
         </div>
         <div class="ctl-foot">
         <div class="locked" aria-label="Medidas fijas, no editables">
-          <div class="lk" title="Medida fija: no se puede editar"><span><svg><use href="#i-lock"/></svg>Pared (cada una)</span><b>6 cm</b></div>
+          <div class="lk" title="Medida fija: no se puede editar"><span><svg><use href="#i-lock"/></svg>Pared</span><b>6 cm</b></div>
           <div class="lk" title="Medida fija: no se puede editar"><span><svg><use href="#i-lock"/></svg>Base</span><b>6 cm</b></div>
           <div class="lk" title="Medida fija: no se puede editar"><span><svg><use href="#i-lock"/></svg>Longitud</span><b>15 cm</b></div>
           <button class="btn btn-ghost" id="reset"><svg><use href="#i-reset"/></svg>Volver al máximo</button>
